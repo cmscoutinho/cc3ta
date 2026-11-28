@@ -1,0 +1,5034 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Simulador de Ordenação</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&family=Source+Sans+3:wght@400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* Layout: cabeçalho + abas de algoritmo; palco (vetor/lista) com controles à esquerda, pseudocódigo e contadores à direita; geração e treino abaixo. Paleta da aula: marinho + ciano, semânticas âmbar/verde. */
+      :root {
+        --bg: #f6f8fb;
+        --surface: #ffffff;
+        --surface-2: #f1f5f9;
+        --ink: #0f172a;
+        --muted: #5b6b80;
+        --line: #d5dee9;
+        --navy: #1e2761;
+        --accent: #0891b2;
+        --accent-soft: #e0f4f8;
+        --c-default: #3b4a63;
+        --c-compare: #f59e0b;
+        --c-swap: #0891b2;
+        --c-sorted: #10b981;
+        --c-focus: #7c3aed;
+        --c-prefix: #5b8def;
+        --ok: #059669;
+        --bad: #dc2626;
+        --code-bg: #1e293b;
+        --code-ink: #e2e8f0;
+        --code-kw: #c084fc;
+        --code-hl: rgba(8, 145, 178, 0.35);
+        --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+        --font-body:
+          "Source Sans 3", Calibri, Carlito, "Segoe UI", system-ui, sans-serif;
+        --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+        --dur: 380ms;
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0c1220;
+          --surface: #131b2e;
+          --surface-2: #1a2440;
+          --ink: #e6ecf5;
+          --muted: #9aa8bd;
+          --line: #2a3754;
+          --navy: #a9b8f5;
+          --accent: #22b8d8;
+          --accent-soft: #0f3240;
+          --c-default: #6b7c99;
+          --c-prefix: #6e9bf5;
+          --code-bg: #0a1020;
+          --code-hl: rgba(34, 184, 216, 0.3);
+          color-scheme: dark;
+        }
+      }
+      :root[data-theme="dark"] {
+        --bg: #0c1220;
+        --surface: #131b2e;
+        --surface-2: #1a2440;
+        --ink: #e6ecf5;
+        --muted: #9aa8bd;
+        --line: #2a3754;
+        --navy: #a9b8f5;
+        --accent: #22b8d8;
+        --accent-soft: #0f3240;
+        --c-default: #6b7c99;
+        --c-prefix: #6e9bf5;
+        --code-bg: #0a1020;
+        --code-hl: rgba(34, 184, 216, 0.3);
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html,
+      body {
+        margin: 0;
+      }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.45;
+      }
+      button,
+      input,
+      select {
+        font: inherit;
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 3px solid var(--accent);
+        outline-offset: 2px;
+      }
+
+      .wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 20px 20px 40px;
+        display: grid;
+        gap: 18px;
+      }
+      header.top {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: end;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      .eyebrow {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .eyebrow::before {
+        content: "";
+        width: 10px;
+        height: 16px;
+        background: var(--accent);
+        display: inline-block;
+      }
+      h1 {
+        font-family: var(--font-display);
+        font-size: clamp(26px, 3.4vw, 36px);
+        margin: 4px 0 0;
+        color: var(--ink);
+        text-wrap: balance;
+      }
+      h2 {
+        font-family: var(--font-display);
+        font-size: 19px;
+        margin: 0;
+        color: var(--navy);
+        text-wrap: balance;
+      }
+      .sub {
+        color: var(--muted);
+        margin: 2px 0 0;
+      }
+
+      .tabs {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      .seg {
+        display: inline-flex;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        overflow: hidden;
+        background: var(--surface);
+      }
+      .seg button {
+        border: 0;
+        background: transparent;
+        padding: 9px 16px;
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .seg button + button {
+        border-left: 1px solid var(--line);
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--navy);
+        color: var(--surface);
+      }
+      :root[data-theme="dark"] .seg button[aria-pressed="true"] {
+        color: #0c1220;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) .seg button[aria-pressed="true"] {
+          color: #0c1220;
+        }
+      }
+
+      .grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 360px;
+        gap: 18px;
+        align-items: start;
+      }
+      @media (max-width: 980px) {
+        .grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 16px;
+        display: grid;
+        gap: 12px;
+        min-width: 0;
+      }
+      .card-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      /* palco */
+      .stage {
+        position: relative;
+        overflow-x: auto;
+        overflow-y: hidden;
+        border-radius: 10px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+      }
+      .track {
+        position: relative;
+        height: 330px;
+        margin: 0 auto;
+      }
+      .el {
+        position: absolute;
+        left: 0;
+        top: 0;
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        border-radius: 6px 6px 3px 3px;
+        background: var(--c-default);
+        color: #fff;
+        font-family: var(--font-mono);
+        font-weight: 600;
+        font-size: 14px;
+        padding-top: 6px;
+        transition:
+          transform var(--dur) ease,
+          background-color var(--dur) ease,
+          box-shadow var(--dur) ease,
+          height var(--dur) ease;
+        will-change: transform;
+      }
+      .el.chip {
+        border-radius: 6px;
+        align-items: center;
+        padding-top: 0;
+        font-size: 16px;
+      }
+      .el.prefix {
+        background: var(--c-prefix);
+      }
+      .el.sorted {
+        background: var(--c-sorted);
+      }
+      .el.focus {
+        background: var(--c-focus);
+      }
+      .el.cmp {
+        background: var(--c-compare);
+        color: #1b1300;
+      }
+      .el.swap {
+        background: var(--c-swap);
+      }
+      .el.lifted {
+        box-shadow: 0 10px 18px rgba(15, 23, 42, 0.28);
+      }
+      .idx {
+        position: absolute;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--muted);
+        text-align: center;
+      }
+      .ptr {
+        position: absolute;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--accent);
+        text-align: center;
+        white-space: nowrap;
+        transition: transform var(--dur) ease;
+      }
+      .ptr span {
+        display: inline-block;
+        padding: 1px 6px;
+        border-radius: 6px;
+        background: var(--accent-soft);
+      }
+      .ptr::before {
+        content: "▲";
+        display: block;
+        font-size: 10px;
+        line-height: 1;
+      }
+      .node {
+        position: absolute;
+        display: grid;
+        grid-template-columns: 16px 1fr 16px;
+        height: 44px;
+        border: 1.5px solid var(--navy);
+        border-radius: 6px;
+        overflow: hidden;
+        background: var(--surface);
+      }
+      .node i {
+        font-style: normal;
+        font-size: 12px;
+        font-family: var(--font-mono);
+        color: var(--muted);
+        display: grid;
+        place-items: center;
+        background: var(--accent-soft);
+      }
+      .node i:first-child {
+        border-right: 1px solid var(--line);
+      }
+      .node i:last-child {
+        border-left: 1px solid var(--line);
+      }
+      .link {
+        position: absolute;
+        font-family: var(--font-mono);
+        color: var(--navy);
+        font-size: 18px;
+        text-align: center;
+        line-height: 1;
+      }
+      .tag {
+        position: absolute;
+        font-family: var(--font-mono);
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--c-compare);
+        text-align: center;
+      }
+      .nul {
+        position: absolute;
+        font-family: var(--font-mono);
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        font-size: 13px;
+        color: var(--muted);
+      }
+      .legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .legend b {
+        width: 14px;
+        height: 14px;
+        border-radius: 3px;
+        display: inline-block;
+      }
+
+      .msg {
+        border-left: 4px solid var(--accent);
+        background: var(--accent-soft);
+        padding: 10px 14px;
+        border-radius: 0 8px 8px 0;
+        min-height: 66px;
+        display: grid;
+        gap: 2px;
+      }
+      .msg .meta {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+      }
+      .msg p {
+        margin: 0;
+        font-size: 16.5px;
+      }
+      .msg code,
+      .mono {
+        font-family: var(--font-mono);
+        font-size: 0.92em;
+      }
+
+      .controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .btn {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        padding: 8px 14px;
+        border-radius: 9px;
+        cursor: pointer;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .btn:hover {
+        border-color: var(--accent);
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: not-allowed;
+      }
+      .btn.primary {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+        min-width: 132px;
+        justify-content: center;
+      }
+      .btn.small {
+        padding: 6px 10px;
+        font-size: 14px;
+      }
+      .timeline {
+        flex: 1 1 200px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 180px;
+      }
+      .timeline input {
+        flex: 1;
+        accent-color: var(--accent);
+      }
+      .timeline output {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        color: var(--muted);
+        min-width: 70px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .speed {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .speed .label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--muted);
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .speed .seg button {
+        padding: 7px 11px;
+        font-size: 14px;
+      }
+
+      /* lateral */
+      .code {
+        background: var(--code-bg);
+        color: var(--code-ink);
+        border-radius: 10px;
+        padding: 10px 0;
+        font-family: var(--font-mono);
+        font-size: 12.5px;
+        overflow-x: auto;
+      }
+      .code div {
+        padding: 2px 14px;
+        white-space: pre;
+        border-left: 3px solid transparent;
+      }
+      .code div.on {
+        background: var(--code-hl);
+        border-left-color: var(--c-compare);
+      }
+      .code .kw {
+        color: var(--code-kw);
+        font-weight: 600;
+      }
+      .stats {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+      }
+      .stat {
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 8px 10px;
+      }
+      .stat small {
+        display: block;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .stat b {
+        font-family: var(--font-mono);
+        font-size: 22px;
+        font-variant-numeric: tabular-nums;
+      }
+      .vars {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        min-height: 30px;
+      }
+      .vars span {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        padding: 3px 8px;
+        border-radius: 6px;
+      }
+      .cx {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+      }
+      .cx th,
+      .cx td {
+        border: 1px solid var(--line);
+        padding: 5px 8px;
+        text-align: left;
+      }
+      .cx th {
+        background: var(--surface-2);
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .cx td.m {
+        font-family: var(--font-mono);
+      }
+      .good {
+        color: var(--ok);
+        font-weight: 600;
+      }
+      .badv {
+        color: var(--bad);
+        font-weight: 600;
+      }
+      .note {
+        font-size: 13.5px;
+        color: var(--muted);
+        margin: 0;
+      }
+
+      /* formulários */
+      .form {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+        gap: 12px;
+        align-items: end;
+      }
+      .field {
+        display: grid;
+        gap: 4px;
+      }
+      .field label {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--muted);
+      }
+      .field input[type="text"],
+      .field input[type="number"],
+      .field select {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        padding: 8px 10px;
+        border-radius: 8px;
+        width: 100%;
+      }
+      .field input[type="range"] {
+        accent-color: var(--accent);
+        width: 100%;
+      }
+      .row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .err {
+        color: var(--bad);
+        font-size: 14px;
+        margin: 0;
+        min-height: 1.2em;
+      }
+      .vec {
+        font-family: var(--font-mono);
+        font-size: 15px;
+        background: var(--surface-2);
+        border: 1px dashed var(--line);
+        padding: 6px 10px;
+        border-radius: 8px;
+        overflow-wrap: anywhere;
+      }
+
+      .two {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px;
+        align-items: start;
+      }
+      @media (max-width: 980px) {
+        .two {
+          grid-template-columns: 1fr;
+        }
+      }
+      .question {
+        font-size: 16.5px;
+        margin: 0;
+      }
+      .feedback {
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-weight: 600;
+        margin: 0;
+      }
+      .feedback.ok {
+        background: color-mix(in srgb, var(--ok) 14%, transparent);
+        color: var(--ok);
+      }
+      .feedback.no {
+        background: color-mix(in srgb, var(--bad) 12%, transparent);
+        color: var(--bad);
+      }
+      .score {
+        font-family: var(--font-mono);
+        font-size: 14px;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+      .sheet {
+        font-family: var(--font-mono);
+        font-size: 13px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 12px;
+        white-space: pre-wrap;
+        max-height: 320px;
+        overflow: auto;
+        margin: 0;
+      }
+      .kbd {
+        font-family: var(--font-mono);
+        font-size: 12px;
+        border: 1px solid var(--line);
+        border-bottom-width: 2px;
+        border-radius: 4px;
+        padding: 0 5px;
+        background: var(--surface);
+      }
+      footer {
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .el,
+        .ptr {
+          transition: none;
+        }
+      }
+
+      /* ---------- competição ---------- */
+      [hidden] {
+        display: none !important;
+      }
+      .idbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-bottom: 1px solid var(--line);
+      }
+      .idbar .in {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 10px 20px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 10px;
+        align-items: center;
+      }
+      .idbar #who {
+        flex: 1 1 200px;
+      }
+      .idbar #mat {
+        flex: 0 1 170px;
+      }
+      .idbar input {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        padding: 7px 10px;
+        border-radius: 8px;
+        min-width: 0;
+      }
+      .lbl {
+        font-size: 11.5px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .clock {
+        font: 600 13px var(--font-mono);
+        padding: 7px 10px;
+        border-radius: 8px;
+        background: var(--surface-2);
+        white-space: nowrap;
+      }
+      .clock.on {
+        background: color-mix(in srgb, var(--ok) 16%, transparent);
+        color: var(--ok);
+      }
+      .clock.warn {
+        background: color-mix(in srgb, var(--c-compare) 22%, transparent);
+        color: #9a5b00;
+      }
+      .clock.end {
+        background: color-mix(in srgb, var(--bad) 14%, transparent);
+        color: var(--bad);
+      }
+      .ptsb {
+        font: 600 13px var(--font-mono);
+        white-space: nowrap;
+      }
+      .need {
+        border-color: var(--bad) !important;
+        box-shadow: 0 0 0 2px color-mix(in srgb, var(--bad) 25%, transparent);
+      }
+      .send-panel {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 14px;
+        border-radius: 8px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        font-size: 15px;
+      }
+      .idbar .send-panel {
+        max-width: 1200px;
+        margin: 0 auto 10px;
+      }
+      .send-panel.ok {
+        background: color-mix(in srgb, var(--ok) 12%, var(--surface));
+        border-color: var(--ok);
+      }
+      .send-panel.bad {
+        background: color-mix(in srgb, var(--bad) 10%, var(--surface));
+        border-color: var(--bad);
+      }
+      nav.toc {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+      nav.toc a {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--ink);
+        text-decoration: none;
+        padding: 6px 12px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface);
+      }
+      nav.toc a:hover {
+        border-color: var(--accent);
+      }
+      .lab-lock {
+        text-align: center;
+        padding: 28px 16px;
+      }
+      .lab-lock h2 {
+        margin-bottom: 6px;
+      }
+      body.prova #lab {
+        display: none;
+      }
+      body:not(.prova) #lab-lock {
+        display: none;
+      }
+
+      .comp {
+        scroll-margin-top: 80px;
+      }
+      .comp-top {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: flex-start;
+        justify-content: space-between;
+      }
+      .comp-head {
+        display: grid;
+        gap: 4px;
+        max-width: 80ch;
+      }
+      .comp-head .num {
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+      .lockchip {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        margin-left: 8px;
+        padding: 1px 9px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        color: var(--muted);
+        letter-spacing: 0.06em;
+        vertical-align: 1px;
+      }
+      .lockchip svg {
+        width: 12px;
+        height: 12px;
+      }
+      body.liberada .lockchip {
+        display: none;
+      }
+      body:not(.liberada) [data-comp] .comp-desc,
+      body:not(.liberada) [data-comp] .comp-body {
+        display: none;
+      }
+      .comp-body {
+        display: grid;
+        gap: 14px;
+      }
+      .cgrid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+        gap: 14px;
+        align-items: start;
+      }
+      .sub-card {
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px;
+        display: grid;
+        gap: 10px;
+        min-width: 0;
+      }
+      .vrow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px;
+        align-items: flex-end;
+      }
+      .vbox {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+      }
+      .vbox > b {
+        min-width: 46px;
+        padding: 8px 6px;
+        text-align: center;
+        font: 600 16px var(--font-mono);
+        background: var(--surface);
+        border: 1.5px solid var(--navy);
+        border-radius: 6px;
+      }
+      .vbox small,
+      .ib small.ix {
+        font: 11px var(--font-mono);
+        color: var(--muted);
+      }
+      .vname {
+        font: 600 17px var(--font-mono);
+        margin-right: 6px;
+        align-self: center;
+      }
+      .ib {
+        display: inline-flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+      }
+      .ib input {
+        width: 62px;
+        text-align: center;
+        font-family: var(--font-mono);
+        border: 1px solid var(--line);
+        background: var(--surface);
+        padding: 7px 4px;
+        border-radius: 7px;
+      }
+      .ib.wide input {
+        width: 90px;
+      }
+      .ib.okc input {
+        border-color: var(--ok);
+        background: color-mix(in srgb, var(--ok) 10%, var(--surface));
+      }
+      .ib.badc input {
+        border-color: var(--bad);
+        background: color-mix(in srgb, var(--bad) 8%, var(--surface));
+      }
+      .gabv {
+        font: 600 11px var(--font-mono);
+        color: var(--muted);
+        white-space: nowrap;
+      }
+      .ib.okc .gabv {
+        color: var(--ok);
+      }
+      .ib.badc .gabv {
+        color: var(--bad);
+      }
+      .qi {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 12px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 8px 0;
+        border-bottom: 1px dashed var(--line);
+      }
+      .qi:last-child {
+        border-bottom: 0;
+      }
+      .qi > span:first-child {
+        flex: 1 1 220px;
+      }
+      .fb {
+        font-size: 15px;
+        padding: 9px 12px;
+        border-radius: 8px;
+        background: var(--surface-2);
+        min-height: 2.6em;
+      }
+      .fb.ok {
+        background: color-mix(in srgb, var(--ok) 13%, transparent);
+      }
+      .fb.ok b {
+        color: var(--ok);
+      }
+      .expts {
+        font: 600 13px var(--font-mono);
+      }
+      .sp {
+        flex: 1;
+      }
+      .btn.danger:hover {
+        border-color: var(--bad);
+        color: var(--bad);
+      }
+      .quiz-top {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .qscore {
+        font: 600 14px var(--font-mono);
+      }
+      .qbar {
+        flex: 1;
+        min-width: 160px;
+        max-width: 360px;
+        height: 6px;
+        border-radius: 3px;
+        background: var(--surface-2);
+        overflow: hidden;
+      }
+      .qbar i {
+        display: block;
+        height: 100%;
+        width: 0;
+        background: var(--ok);
+        transition: width 0.4s;
+      }
+      .quiz {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+        gap: 14px;
+      }
+      .q {
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 14px;
+        display: grid;
+        gap: 10px;
+        align-content: start;
+      }
+      .q h4 {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.45;
+      }
+      .q .qn {
+        font: 600 11px var(--font-mono);
+        color: var(--muted);
+        letter-spacing: 0.06em;
+      }
+      .opts {
+        display: grid;
+        gap: 6px;
+      }
+      .opts button {
+        text-align: left;
+        font-size: 15px;
+        padding: 8px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        cursor: pointer;
+        line-height: 1.4;
+      }
+      .opts button:hover:not([disabled]) {
+        border-color: var(--accent);
+      }
+      .opts button[disabled] {
+        cursor: default;
+      }
+      .opts button.right {
+        border-color: var(--ok);
+        background: color-mix(in srgb, var(--ok) 13%, var(--surface));
+      }
+      .opts button.wrong {
+        border-color: var(--bad);
+        background: color-mix(in srgb, var(--bad) 10%, var(--surface));
+      }
+      .q .why {
+        font-size: 14.5px;
+        border-left: 3px solid var(--ok);
+        padding-left: 10px;
+      }
+      .q .why.miss {
+        border-left-color: var(--bad);
+      }
+
+      .rk-bar {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        align-items: center;
+      }
+      .rk-bar input[type="password"],
+      .rk-bar input[type="number"] {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        padding: 7px 10px;
+        border-radius: 8px;
+      }
+      .rk-status {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .state-chip {
+        font: 600 12px var(--font-mono);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: var(--surface-2);
+      }
+      .state-chip.on {
+        background: color-mix(in srgb, var(--ok) 18%, transparent);
+        color: var(--ok);
+      }
+      .state-chip.end {
+        background: color-mix(in srgb, var(--bad) 15%, transparent);
+        color: var(--bad);
+      }
+      .bigclock {
+        font: 700 clamp(28px, 4vw, 42px) var(--font-mono);
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+      }
+      .rk-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+        gap: 16px;
+        align-items: start;
+      }
+      @media (max-width: 980px) {
+        .rk-grid {
+          grid-template-columns: 1fr;
+        }
+      }
+      .rk-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14.5px;
+      }
+      .rk-table th,
+      .rk-table td {
+        padding: 7px 9px;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+      }
+      .rk-table th {
+        font: 600 11px var(--font-mono);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .rk-table td.n {
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+        text-align: right;
+        white-space: nowrap;
+      }
+      .rk-table tr.flash td {
+        animation: flash 2.4s;
+      }
+      .tblwrap {
+        overflow-x: auto;
+      }
+      @keyframes flash {
+        0% {
+          background: color-mix(in srgb, var(--c-compare) 35%, transparent);
+        }
+        100% {
+          background: transparent;
+        }
+      }
+      .medal {
+        display: inline-flex;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        align-items: center;
+        justify-content: center;
+        font: 700 12px var(--font-mono);
+        background: var(--surface-2);
+        flex: none;
+      }
+      .medal.g1 {
+        background: #f2c94c;
+        color: #3a2c00;
+      }
+      .medal.g2 {
+        background: #c9ced6;
+        color: #222;
+      }
+      .medal.g3 {
+        background: #d99a5b;
+        color: #2a1600;
+      }
+      .podio {
+        display: grid;
+        gap: 8px;
+      }
+      .podio .pd {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto auto;
+        gap: 12px;
+        align-items: center;
+        padding: 10px 12px;
+        border-radius: 9px;
+        background: var(--surface-2);
+      }
+      .podio .pd .nm {
+        font-weight: 700;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .podio .pd .n {
+        font-family: var(--font-mono);
+        font-size: 13.5px;
+        white-space: nowrap;
+      }
+      .podio .pd.flash {
+        animation: flash 2.4s;
+      }
+      .nomes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 4px;
+      }
+      .nomes span {
+        padding: 4px 11px;
+        border-radius: 999px;
+        background: var(--surface-2);
+        font-size: 14px;
+      }
+      .feed {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 5px;
+        max-height: 420px;
+        overflow: auto;
+      }
+      .feed li {
+        display: flex;
+        gap: 8px;
+        justify-content: space-between;
+        align-items: center;
+        padding: 6px 9px;
+        border-radius: 7px;
+        background: var(--surface-2);
+        font-size: 14px;
+      }
+      .feed li.new {
+        animation: flash 2.4s;
+      }
+      .feed .t {
+        font: 600 12px var(--font-mono);
+        color: var(--muted);
+      }
+      .tag-ok,
+      .tag-late,
+      .tag-bl {
+        font: 600 11px var(--font-mono);
+        padding: 2px 7px;
+        border-radius: 999px;
+        white-space: nowrap;
+      }
+      .tag-ok {
+        background: color-mix(in srgb, var(--ok) 16%, transparent);
+        color: var(--ok);
+      }
+      .tag-late {
+        background: color-mix(in srgb, var(--bad) 14%, transparent);
+        color: var(--bad);
+      }
+      .tag-bl {
+        background: var(--bad);
+        color: #fff;
+      }
+      .telao {
+        position: fixed;
+        inset: 0;
+        z-index: 100;
+        background: var(--bg);
+        overflow: auto;
+        padding: clamp(16px, 3vw, 40px);
+      }
+      .telao-top {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 16px;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 18px;
+      }
+      .telao h2 {
+        font-size: clamp(24px, 3vw, 38px);
+      }
+      .telao .bigclock {
+        font-size: clamp(40px, 7vw, 80px);
+      }
+      .tl-list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+      }
+      .tl-list li {
+        display: grid;
+        grid-template-columns: 56px minmax(0, 1fr) auto auto;
+        gap: 16px;
+        align-items: center;
+        padding: 12px 18px;
+        border-radius: 12px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        font-size: clamp(16px, 2vw, 22px);
+      }
+      .tl-list li .nm {
+        font-weight: 700;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .tl-list li .sc {
+        font: 700 1.05em var(--font-mono);
+      }
+      .tl-list li .tm {
+        font: 600 0.8em var(--font-mono);
+        color: var(--muted);
+      }
+      .tl-list li.up {
+        box-shadow: 0 0 0 3px var(--ok);
+      }
+      .tl-list .medal {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+      }
+      .tl-nomes {
+        margin-top: 22px;
+      }
+      .tl-nomes .nomes span {
+        font-size: clamp(15px, 1.6vw, 19px);
+        padding: 6px 14px;
+        background: var(--surface);
+        border: 1px solid var(--line);
+      }
+      .tl-ticker {
+        margin-top: 16px;
+        color: var(--muted);
+        min-height: 1.6em;
+      }
+      .gate {
+        position: fixed;
+        inset: 0;
+        z-index: 200;
+        background: var(--bg);
+        display: grid;
+        place-items: center;
+        padding: 16px;
+        overflow: auto;
+      }
+      .gate-box {
+        max-width: 580px;
+        width: 100%;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: clamp(18px, 4vw, 28px);
+        display: grid;
+        gap: 14px;
+      }
+      .gate-box p {
+        margin: 0;
+      }
+      .gate-box ul {
+        margin: 0;
+        padding-left: 1.2em;
+        display: grid;
+        gap: 4px;
+      }
+      .gate-box .row input {
+        flex: 1 1 180px;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        padding: 8px 10px;
+        border-radius: 8px;
+      }
+      .gate-box details {
+        font-size: 14px;
+        color: var(--muted);
+      }
+      .gate-box summary {
+        cursor: pointer;
+      }
+      .alerta {
+        padding: 10px 12px;
+        border-radius: 8px;
+        background: color-mix(in srgb, var(--bad) 11%, transparent);
+        border: 1px solid var(--bad);
+      }
+      .alerta b {
+        color: var(--bad);
+      }
+      body.gate-on {
+        overflow: hidden;
+      }
+      @media (max-width: 720px) {
+        .idbar {
+          position: static;
+        }
+      }
+      @media (max-width: 460px) {
+        .podio .pd {
+          grid-template-columns: auto minmax(0, 1fr) auto;
+        }
+        .podio .pd .tmx {
+          display: none;
+        }
+        .ib input {
+          width: 54px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .rk-table tr.flash td,
+        .feed li.new,
+        .podio .pd.flash {
+          animation: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="idbar" id="idbar">
+      <div class="in">
+        <span class="lbl">Competição</span>
+        <input
+          id="who"
+          type="text"
+          placeholder="Seu nome completo"
+          autocomplete="name"
+          aria-label="Seu nome completo"
+          maxlength="80"
+        />
+        <input
+          id="mat"
+          type="text"
+          placeholder="Matrícula"
+          aria-label="Matrícula"
+          maxlength="30"
+        />
+        <span class="clock" id="clock">conectando…</span>
+        <span class="ptsb" id="pts">0 de 34 respostas</span>
+        <button class="btn primary" id="send" type="button">
+          Enviar resultado
+        </button>
+      </div>
+      <div class="send-panel" id="sendp" hidden aria-live="polite"></div>
+    </div>
+    <div class="wrap">
+      <header class="top">
+        <div>
+          <div class="eyebrow">
+            Estrutura de Dados · Algoritmos de Ordenação
+          </div>
+          <h1>Simulador e competição</h1>
+          <p class="sub">
+            Selection, Bubble e Insertion Sort em vetor ou lista duplamente
+            encadeada, com treino e competição ao vivo.
+          </p>
+        </div>
+        <div class="tabs">
+          <div class="seg" role="group" aria-label="Algoritmo" id="algoSeg">
+            <button type="button" data-algo="selection" aria-pressed="true">
+              Selection Sort
+            </button>
+            <button type="button" data-algo="bubble" aria-pressed="false">
+              Bubble Sort
+            </button>
+            <button type="button" data-algo="insertion" aria-pressed="false">
+              Insertion Sort
+            </button>
+          </div>
+          <div class="seg" role="group" aria-label="Estrutura" id="modeSeg">
+            <button type="button" data-mode="vetor" aria-pressed="true">
+              Vetor
+            </button>
+            <button type="button" data-mode="lista" aria-pressed="false">
+              Lista dupla
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <nav class="toc" aria-label="Seções">
+        <a href="#lab-anchor">Simulador</a>
+        <a href="#treino-anchor">Treino e exercícios</a>
+        <a href="#c1">Competição · Prática 1</a>
+        <a href="#c2">Prática 2</a>
+        <a href="#c3">Teóricas</a>
+        <a href="#prof">Professor</a>
+      </nav>
+      <section class="card lab-lock" id="lab-lock">
+        <h2>Simulador e treino indisponíveis durante a competição</h2>
+        <p class="note">
+          Eles voltam automaticamente quando o tempo acabar, com a resolução
+          passo a passo das questões práticas.
+        </p>
+      </section>
+
+      <div id="lab">
+        <span id="lab-anchor"></span>
+
+        <div class="grid">
+          <section class="card" aria-label="Animação">
+            <div class="card-head">
+              <h2 id="stageTitle">Selection Sort em vetor</h2>
+              <div class="legend" id="legend"></div>
+            </div>
+            <div class="stage" id="stage">
+              <div class="track" id="track"></div>
+            </div>
+            <p class="note" id="nodeNote" hidden>
+              Cada nó: ◂ ponteiro <code class="mono">anterior</code> | dado |
+              ponteiro <code class="mono">proximo</code> ▸
+            </p>
+            <div class="msg" aria-live="polite">
+              <span class="meta" id="msgMeta">Passo 0</span>
+              <p id="msgText"></p>
+            </div>
+            <div class="controls">
+              <button
+                class="btn"
+                type="button"
+                id="bFirst"
+                title="Início (Home)"
+              >
+                ⏮ Início
+              </button>
+              <button class="btn" type="button" id="bPrev" title="Voltar (←)">
+                ◀ Voltar
+              </button>
+              <button
+                class="btn primary"
+                type="button"
+                id="bPlay"
+                title="Reproduzir/pausar (espaço)"
+              >
+                ▶ Reproduzir
+              </button>
+              <button class="btn" type="button" id="bNext" title="Avançar (→)">
+                Avançar ▶
+              </button>
+              <button class="btn" type="button" id="bLast" title="Fim (End)">
+                Fim ⏭
+              </button>
+              <div class="timeline">
+                <label for="scrub" class="note">Linha do tempo</label>
+                <input type="range" id="scrub" min="0" max="0" value="0" />
+                <output id="scrubOut" for="scrub">0 / 0</output>
+              </div>
+            </div>
+            <div class="speed">
+              <span class="label" id="speedLabel">Velocidade</span>
+              <div
+                class="seg"
+                role="group"
+                aria-labelledby="speedLabel"
+                id="speedSeg"
+              >
+                <button type="button" data-speed="0" aria-pressed="false">
+                  Muito lenta
+                </button>
+                <button type="button" data-speed="1" aria-pressed="false">
+                  Lenta
+                </button>
+                <button type="button" data-speed="2" aria-pressed="true">
+                  Normal
+                </button>
+                <button type="button" data-speed="3" aria-pressed="false">
+                  Rápida
+                </button>
+                <button type="button" data-speed="4" aria-pressed="false">
+                  Muito rápida
+                </button>
+              </div>
+              <span class="note"
+                >Atalhos: <span class="kbd">←</span> <span class="kbd">→</span>
+                <span class="kbd">espaço</span> <span class="kbd">1</span>–<span
+                  class="kbd"
+                  >5</span
+                ></span
+              >
+            </div>
+          </section>
+
+          <aside class="card" aria-label="Execução">
+            <div class="card-head">
+              <h2>Pseudocódigo</h2>
+              <span class="note" id="codeNote">vetor</span>
+            </div>
+            <div class="code" id="code"></div>
+            <div class="stats">
+              <div class="stat">
+                <small>Comparações</small><b id="sComp">0</b>
+              </div>
+              <div class="stat">
+                <small id="sMovLabel">Trocas</small><b id="sMov">0</b>
+              </div>
+              <div class="stat"><small>Passada</small><b id="sPass">–</b></div>
+            </div>
+            <div>
+              <h2 style="font-size: 16px; margin-bottom: 6px">Variáveis</h2>
+              <div class="vars" id="vars"></div>
+            </div>
+            <table class="cx" id="cx" aria-label="Complexidade"></table>
+            <p class="note" id="ref"></p>
+          </aside>
+        </div>
+
+        <section class="card" aria-label="Gerar dados">
+          <div class="card-head">
+            <h2>Gerar vetor ou lista</h2>
+            <span class="note"
+              >A mesma semente gera sempre os mesmos dados: use-a para passar o
+              mesmo exercício à turma.</span
+            >
+          </div>
+          <div class="form">
+            <div class="field">
+              <label for="fSize"
+                >Tamanho: <span id="fSizeOut" class="mono">8</span></label
+              ><input type="range" id="fSize" min="4" max="16" value="8" />
+            </div>
+            <div class="field">
+              <label for="fKind">Tipo de entrada</label>
+              <select id="fKind">
+                <option value="random">Aleatório</option>
+                <option value="nearly">Quase ordenado</option>
+                <option value="sorted">Já ordenado (melhor caso)</option>
+                <option value="reversed">Inverso (pior caso)</option>
+                <option value="dups">Com muitos repetidos</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fMax">Valores entre 1 e</label>
+              <select id="fMax">
+                <option value="9">9</option>
+                <option value="50">50</option>
+                <option value="99" selected>99</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="fSeed">Semente</label
+              ><input
+                type="number"
+                id="fSeed"
+                min="1"
+                max="999999"
+                value="2026"
+              />
+            </div>
+            <div class="row">
+              <button class="btn primary" type="button" id="bGen">
+                Gerar com a semente</button
+              ><button class="btn" type="button" id="bRand">
+                Nova semente
+              </button>
+            </div>
+          </div>
+          <div class="form">
+            <div class="field" style="grid-column: span 2">
+              <label for="fManual"
+                >Ou digite os valores (separados por vírgula ou espaço)</label
+              ><input
+                type="text"
+                id="fManual"
+                placeholder="ex.: 5, 3, 4, 1, 2"
+              />
+            </div>
+            <div class="row">
+              <button class="btn" type="button" id="bManual">
+                Usar estes valores
+              </button>
+            </div>
+          </div>
+          <p class="err" id="genErr" role="alert"></p>
+          <div class="row">
+            <span class="note">Dados atuais:</span
+            ><span class="vec" id="curVec"></span>
+          </div>
+        </section>
+
+        <div class="two" id="treino-anchor">
+          <section class="card" aria-label="Treino">
+            <div class="card-head">
+              <h2>Treino</h2>
+              <span class="score" id="score">Acertos: 0 / 0</span>
+            </div>
+            <p class="note">
+              Perguntas sobre os dados e o algoritmo selecionados acima.
+              Responda antes de ver a animação.
+            </p>
+            <p class="question" id="qText"></p>
+            <div class="field">
+              <label for="qAns">Sua resposta</label
+              ><input type="text" id="qAns" autocomplete="off" />
+            </div>
+            <div class="row">
+              <button class="btn primary" type="button" id="bCheck">
+                Verificar
+              </button>
+              <button class="btn" type="button" id="bShow">
+                Mostrar resposta
+              </button>
+              <button class="btn" type="button" id="bGoto">
+                Ver na animação
+              </button>
+              <button class="btn" type="button" id="bNewQ">
+                Nova pergunta
+              </button>
+            </div>
+            <p class="feedback" id="qFb" hidden></p>
+          </section>
+
+          <section class="card" aria-label="Folha de exercícios">
+            <div class="card-head"><h2>Folha de exercícios</h2></div>
+            <p class="note">
+              Gera exercícios com vetores aleatórios para os três algoritmos,
+              com gabarito. Copie e cole no seu material.
+            </p>
+            <div class="form">
+              <div class="field">
+                <label for="wCount">Quantidade</label
+                ><select id="wCount">
+                  <option>3</option>
+                  <option selected>5</option>
+                  <option>8</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="wSize">Tamanho dos vetores</label
+                ><select id="wSize">
+                  <option>5</option>
+                  <option selected>6</option>
+                  <option>8</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="wStruct">Estrutura</label
+                ><select id="wStruct">
+                  <option value="vetor">Vetor</option>
+                  <option value="lista">Lista duplamente encadeada</option>
+                </select>
+              </div>
+            </div>
+            <div class="row">
+              <button class="btn primary" type="button" id="bSheet">
+                Gerar folha
+              </button>
+              <label class="row note" for="wKey"
+                ><input type="checkbox" id="wKey" checked /> incluir
+                gabarito</label
+              >
+              <button class="btn" type="button" id="bCopy">Copiar</button>
+              <span class="note" id="copyMsg" aria-live="polite"></span>
+            </div>
+            <pre class="sheet" id="sheet"></pre>
+          </section>
+        </div>
+      </div>
+
+      <section class="card comp" id="c1" data-comp>
+        <div class="comp-top">
+          <div class="comp-head">
+            <span class="num"
+              >Competição · Questão prática 1 · 16 pontos<span class="lockchip"
+                >trancado</span
+              ></span
+            >
+            <h2>Bubble Sort, passada a passada</h2>
+          </div>
+        </div>
+        <p class="note comp-desc">
+          Use a versão da aula, com a flag <span class="mono">houveTroca</span>.
+          (a) e (b): 1 ponto por posição. (c) e (d): 2 pontos cada.
+        </p>
+        <div class="comp-body" data-ex="p1"></div>
+      </section>
+      <section class="card comp" id="c2" data-comp>
+        <div class="comp-top">
+          <div class="comp-head">
+            <span class="num"
+              >Competição · Questão prática 2 · 16 pontos<span class="lockchip"
+                >trancado</span
+              ></span
+            >
+            <h2>Selection Sort e Insertion Sort no mesmo vetor</h2>
+          </div>
+        </div>
+        <p class="note comp-desc">
+          Cada algoritmo parte do vetor original. (a) e (c): 1 ponto por
+          posição. (b) e (d): 2 pontos cada.
+        </p>
+        <div class="comp-body" data-ex="p2"></div>
+      </section>
+      <section class="card comp" id="c3" data-comp>
+        <div class="comp-top">
+          <div class="comp-head">
+            <span class="num"
+              >Competição · Questões teóricas · 12 pontos<span class="lockchip"
+                >trancado</span
+              ></span
+            >
+            <h2>Seis questões teóricas</h2>
+          </div>
+        </div>
+        <p class="note comp-desc">
+          Cada questão vale 2 pontos. Só a primeira resposta conta: pense antes
+          de clicar.
+        </p>
+        <div class="comp-body">
+          <div class="quiz-top">
+            <span class="qscore" id="q-score"></span>
+            <div class="qbar"><i id="q-bar"></i></div>
+          </div>
+          <div class="quiz" id="quiz"></div>
+        </div>
+      </section>
+
+      <section class="card comp" id="prof">
+        <div class="comp-top">
+          <div class="comp-head">
+            <span class="num">Área do professor</span>
+            <h2>Liberação, cronômetro e ranking ao vivo</h2>
+            <p class="note">
+              As questões ficam trancadas até você iniciar a competição com a
+              chave. Cada aluno envia uma única vez; um envio só pode ser
+              refeito se você o anular. Por padrão, só os três primeiros
+              aparecem com pontuação e tempo; os demais aparecem pelo nome, em
+              ordem alfabética.
+            </p>
+          </div>
+        </div>
+        <form class="rk-bar" id="pf-form">
+          <input
+            type="password"
+            id="pf-key"
+            placeholder="Chave do professor"
+            autocomplete="current-password"
+            aria-label="Chave do professor"
+          />
+          <button class="btn primary" type="submit">Entrar</button>
+          <span class="rk-status" id="pf-status" aria-live="polite"></span>
+        </form>
+        <div id="pf-panel" hidden>
+          <div
+            class="rk-bar"
+            style="justify-content: space-between; margin-top: 6px"
+          >
+            <div class="row">
+              <span class="state-chip" id="pf-state">—</span
+              ><span class="bigclock" id="pf-clock">--:--</span>
+            </div>
+            <div class="row">
+              <label class="row note" for="pf-auto"
+                ><input type="checkbox" id="pf-auto" checked /> atualizar a cada
+                5 s</label
+              >
+              <button class="btn" type="button" id="pf-refresh">
+                Atualizar agora
+              </button>
+              <button class="btn primary" type="button" id="pf-telao">
+                Abrir telão
+              </button>
+            </div>
+          </div>
+          <div class="rk-bar" style="margin-top: 12px">
+            <span id="pf-start-g" class="row"
+              ><label for="pf-min" class="note">Duração</label
+              ><input
+                type="number"
+                id="pf-min"
+                min="1"
+                max="600"
+                value="30"
+                style="width: 84px"
+              /><span class="note">min</span
+              ><button class="btn primary" type="button" id="pf-start">
+                Iniciar competição
+              </button></span
+            >
+            <span id="pf-run-g" class="row"
+              ><button class="btn" type="button" id="pf-plus">+5 min</button
+              ><button class="btn danger" type="button" id="pf-stop">
+                Encerrar agora
+              </button></span
+            >
+            <span class="sp"></span>
+            <button class="btn danger" type="button" id="pf-new">
+              Nova competição
+            </button>
+          </div>
+          <div
+            class="send-panel"
+            id="pf-confirm"
+            hidden
+            style="margin-top: 10px"
+          ></div>
+          <div class="rk-grid" style="margin-top: 14px">
+            <div class="sub-card">
+              <div class="row" style="justify-content: space-between">
+                <h2 style="font-size: 17px">Ranking</h2>
+                <div class="row">
+                  <span class="note" id="pf-count"></span
+                  ><button
+                    class="btn small"
+                    type="button"
+                    id="pf-full"
+                    aria-pressed="false"
+                  >
+                    Mostrar pontuação de todos
+                  </button>
+                </div>
+              </div>
+              <div id="pf-rank"></div>
+              <div id="pf-late"></div>
+              <div id="pf-bloq"></div>
+              <div id="pf-sus"></div>
+            </div>
+            <div class="sub-card">
+              <h2 style="font-size: 17px">Envios em tempo real</h2>
+              <ul class="feed" id="pf-feed"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        Simulador e competição de apoio à aula de Algoritmos de Ordenação —
+        Estrutura de Dados. As contagens seguem as implementações da suíte Java
+        da disciplina; na competição, os vetores são sorteados a cada rodada,
+        cada aluno envia uma única vez e a correção oficial é feita no servidor.
+      </footer>
+    </div>
+
+    <div class="telao" id="telao" hidden>
+      <div class="telao-top">
+        <div>
+          <span class="lbl">Competição · Algoritmos de Ordenação</span>
+          <h2>Ranking ao vivo</h2>
+        </div>
+        <div class="row">
+          <span class="state-chip" id="tl-state">—</span
+          ><span class="bigclock" id="tl-clock">--:--</span>
+        </div>
+        <button class="btn" type="button" id="tl-close">
+          Fechar telão (Esc)
+        </button>
+      </div>
+      <ol class="tl-list" id="tl-list"></ol>
+      <div class="tl-nomes" id="tl-nomes"></div>
+      <div class="tl-ticker" id="tl-ticker"></div>
+    </div>
+    <div
+      class="gate"
+      id="gate"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="g-titulo"
+    >
+      <div class="gate-box">
+        <span class="lbl">Competição · Algoritmos de Ordenação</span>
+        <h2 id="g-titulo">A competição começou</h2>
+        <p>
+          A prova é feita em tela cheia. Seu envio é <b>bloqueado</b>, e você
+          fica fora do ranking, se:
+        </p>
+        <ul>
+          <li>sair da tela cheia;</li>
+          <li>trocar de aba ou de janela, ou abrir outro aplicativo;</li>
+          <li>minimizar o navegador;</li>
+          <li>tentar colar algo (Ctrl+V).</li>
+        </ul>
+        <p>
+          <b>O envio é único:</b> cada aluno (nome e matrícula) e cada
+          computador enviam uma única vez.
+        </p>
+        <p class="note">
+          Atualizar a página não bloqueia: basta voltar à tela cheia. O
+          simulador fica indisponível até o fim da prova.
+        </p>
+        <div class="alerta" id="g-bloq" hidden></div>
+        <div class="row" id="g-dados">
+          <input
+            id="g-who"
+            type="text"
+            placeholder="Seu nome completo"
+            autocomplete="name"
+            maxlength="80"
+            aria-label="Seu nome completo"
+          /><input
+            id="g-mat"
+            type="text"
+            placeholder="Matrícula"
+            maxlength="30"
+            aria-label="Matrícula"
+          />
+        </div>
+        <button class="btn primary" type="button" id="g-go">
+          Entrar em tela cheia e começar
+        </button>
+        <p class="note" id="g-msg" aria-live="polite"></p>
+        <details id="g-prof">
+          <summary>Sou o professor</summary>
+          <form class="row" id="g-pf" style="margin-top: 8px">
+            <input
+              type="password"
+              id="g-key"
+              placeholder="Chave do professor"
+              autocomplete="current-password"
+              aria-label="Chave do professor"
+            /><button class="btn" type="submit">Entrar</button
+            ><span id="g-pfmsg"></span>
+          </form>
+        </details>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+      /* ============================================================ utilidades */
+      const $ = (id) => document.getElementById(id);
+      function mulberry32(a) {
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+      function makeData(size, kind, max, seed) {
+        const r = mulberry32(seed);
+        const rnd = (lo, hi) => lo + Math.floor(r() * (hi - lo + 1));
+        let a;
+        if (kind === "dups") {
+          const pool = Array.from(
+            { length: Math.max(3, Math.floor(size / 2)) },
+            () => rnd(1, max),
+          );
+          a = Array.from({ length: size }, () => pool[rnd(0, pool.length - 1)]);
+        } else a = Array.from({ length: size }, () => rnd(1, max));
+        if (kind === "sorted") a.sort((x, y) => x - y);
+        if (kind === "reversed") a.sort((x, y) => y - x);
+        if (kind === "nearly") {
+          a.sort((x, y) => x - y);
+          const swaps = Math.max(1, Math.floor(size / 5));
+          for (let k = 0; k < swaps; k++) {
+            const i = rnd(0, size - 2);
+            [a[i], a[i + 1]] = [a[i + 1], a[i]];
+          }
+        }
+        return a;
+      }
+      const fmt = (a) => "[" + a.join(", ") + "]";
+      const parseNums = (s) => (s.match(/-?\d+/g) || []).map(Number);
+
+      /* ============================================================ pseudocódigos (k = etapas que acendem a linha) */
+      const CODE = {
+        selection: {
+          vetor: [
+            ["funcao selectionSort(vetor)", "start end"],
+            ["  para (i = 0; i < n-1; i++)", "loopI"],
+            ["    menor = i", "loopI"],
+            ["    para (j = i+1; j < n; j++)", "cmp"],
+            ["      se (vetor[j] < vetor[menor])", "cmp"],
+            ["        menor = j", "setMin"],
+            ["    se (menor != i)", "swap noSwap"],
+            ["      troca(vetor[i], vetor[menor])", "swap"],
+            ["fim_funcao", "end"],
+          ],
+          lista: [
+            ["selectionSort(lista)", "start end"],
+            ["  para (i = inicio; i.proximo != null;", "loopI"],
+            ["       i = i.proximo)", "loopI"],
+            ["    menor = i", "loopI"],
+            ["    para (j = i.proximo; j != null;", "cmp"],
+            ["         j = j.proximo)", "cmp"],
+            ["      se (j.dado < menor.dado)", "cmp"],
+            ["        menor = j", "setMin"],
+            ["    se (menor != i)", "swap noSwap"],
+            ["      troca(i.dado, menor.dado)", "swap"],
+          ],
+        },
+        bubble: {
+          vetor: [
+            ["funcao bubbleSort(vetor)", "start end"],
+            ["  para (i = 0; i < n-1; i++)", "pass"],
+            ["    houveTroca = falso", "pass"],
+            ["    para (j = 0; j < n-1-i; j++)", "cmp"],
+            ["      se (vetor[j] > vetor[j+1])", "cmp"],
+            ["        troca(vetor[j], vetor[j+1])", "swap"],
+            ["        houveTroca = verdadeiro", "swap"],
+            ["    se (não houveTroca) retorna", "endPass early"],
+            ["fim_funcao", "end"],
+          ],
+          lista: [
+            ["bubbleSort(lista)", "start end"],
+            ["  limite = null", "start"],
+            ["  faça", "pass"],
+            ["    houveTroca = falso", "pass"],
+            ["    atual = inicio", "pass"],
+            ["    enquanto (atual.proximo != limite)", "cmp"],
+            ["      se (atual.dado > atual.proximo.dado)", "cmp"],
+            ["        troca(atual.dado, atual.proximo.dado)", "swap"],
+            ["        houveTroca = verdadeiro", "swap"],
+            ["      atual = atual.proximo", "swap cmpNo"],
+            ["    limite = atual", "endPass"],
+            ["  enquanto (houveTroca)", "endPass early"],
+          ],
+        },
+        insertion: {
+          vetor: [
+            ["funcao insertionSort(vetor)", "start end"],
+            ["  para (i = 1; i < n; i++)", "key"],
+            ["    chave = vetor[i]", "key"],
+            ["    j = i - 1", "key"],
+            ["    enquanto (j >= 0 e vetor[j] > chave)", "cmp cmpEnd"],
+            ["      vetor[j+1] = vetor[j]", "shift"],
+            ["      j = j - 1", "shift"],
+            ["    vetor[j+1] = chave", "insert"],
+            ["fim_funcao", "end"],
+          ],
+          lista: [
+            ["insertionSort(lista)", "start end"],
+            ["  atual = inicio.proximo", "start"],
+            ["  enquanto (atual != null)", "key"],
+            ["    pos = atual.anterior", "key"],
+            ["    enquanto (pos != null e", "cmp cmpGo cmpEnd"],
+            ["           pos.dado > atual.dado)", "cmp cmpGo cmpEnd"],
+            ["      pos = pos.anterior", "cmpGo"],
+            ["    se (pos != atual.anterior)", "relink noMove"],
+            ["      desconecta(atual)", "relink"],
+            ["      insereDepois(pos, atual)", "relink"],
+            ["    atual = seguinte", "relink noMove"],
+          ],
+        },
+      };
+      const KW =
+        /\b(funcao|fim_funcao|para|se|enquanto|faça|retorna|troca|não|e|null|falso|verdadeiro)\b/g;
+
+      const INFO = {
+        selection: {
+          name: "Selection Sort",
+          best: "Ω(n²)",
+          avg: "Θ(n²)",
+          worst: "O(n²)",
+          space: "O(1)",
+          stable: false,
+          adaptive: false,
+          mov: "Trocas",
+        },
+        bubble: {
+          name: "Bubble Sort",
+          best: "Ω(n)",
+          avg: "Θ(n²)",
+          worst: "O(n²)",
+          space: "O(1)",
+          stable: true,
+          adaptive: true,
+          mov: "Trocas",
+        },
+        insertion: {
+          name: "Insertion Sort",
+          best: "Ω(n)",
+          avg: "Θ(n²)",
+          worst: "O(n²)",
+          space: "O(1)",
+          stable: true,
+          adaptive: true,
+          mov: "Deslocamentos",
+        },
+      };
+
+      /* ============================================================ geradores de passos */
+      function generate(algo, mode, vals) {
+        const n = vals.length;
+        const els = vals.map((v, id) => ({ id, v }));
+        const slots = els.map((e) => e.id);
+        const V = (s) => els[slots[s]].v;
+        const R = (k) =>
+          mode === "vetor"
+            ? `<code>vetor[${k}]</code>`
+            : `nó <code>#${k}</code>`;
+        const steps = [];
+        let comp = 0,
+          mov = 0,
+          sorted = [],
+          prefix = [],
+          lifted = null,
+          pass = 0;
+        const push = (o) =>
+          steps.push(
+            Object.assign(
+              {
+                slots: slots.slice(),
+                lifted,
+                sorted: sorted.slice(),
+                prefix: prefix.slice(),
+                cmp: [],
+                swap: [],
+                focus: [],
+                ptr: {},
+                vars: {},
+                comp,
+                mov,
+                pass,
+              },
+              o,
+            ),
+          );
+        const all = () => Array.from({ length: n }, (_, k) => k);
+
+        push({
+          line: "start",
+          msg: `${mode === "vetor" ? "Vetor" : "Lista"} inicial com n = ${n} elementos: ${fmt(vals)}.`,
+        });
+        if (n < 2) {
+          sorted = all();
+          push({
+            line: "end",
+            msg: "Com menos de 2 elementos não há o que ordenar.",
+            done: true,
+          });
+          return { steps, els };
+        }
+
+        if (algo === "selection") {
+          for (let i = 0; i < n - 1; i++) {
+            pass = i + 1;
+            let m = i;
+            push({
+              line: "loopI",
+              focus: [i],
+              ptr: { i, menor: i },
+              vars: { i, menor: i },
+              msg: `Passada ${pass}: fronteira i = ${i}. Supomos que o menor está em ${R(i)} (valor ${V(i)}).`,
+            });
+            for (let j = i + 1; j < n; j++) {
+              comp++;
+              const less = V(j) < V(m);
+              push({
+                line: "cmp",
+                cmp: [j],
+                focus: [m],
+                ptr: { i, j, menor: m },
+                vars: { i, j, menor: m },
+                msg: `Compara ${R(j)} = ${V(j)} com o menor atual (${V(m)}): ${less ? `${V(j)} &lt; ${V(m)}` : `${V(j)} ≥ ${V(m)}, mantém`}.`,
+              });
+              if (less) {
+                m = j;
+                push({
+                  line: "setMin",
+                  focus: [m],
+                  ptr: { i, j, menor: m },
+                  vars: { i, j, menor: m },
+                  msg: `Novo menor: ${V(m)}, em ${R(m)}.`,
+                });
+              }
+            }
+            if (m !== i) {
+              const a = V(m),
+                b = V(i);
+              [slots[i], slots[m]] = [slots[m], slots[i]];
+              mov++;
+              sorted.push(i);
+              push({
+                line: "swap",
+                swap: [i, m],
+                ptr: { i, menor: m },
+                vars: { i, menor: m },
+                passEnd: pass,
+                msg:
+                  mode === "vetor"
+                    ? `Troca <code>vetor[${i}] ↔ vetor[${m}]</code>: ${a} vai para a posição ${i}, sua posição definitiva.`
+                    : `Troca os <b>dados</b> dos nós #${i} e #${m} (os ponteiros não mudam): ${a} fica no nó #${i}.`,
+              });
+            } else {
+              sorted.push(i);
+              push({
+                line: "noSwap",
+                ptr: { i, menor: m },
+                vars: { i, menor: m },
+                passEnd: pass,
+                msg: `O menor (${V(i)}) já está na posição ${i}: nenhuma troca nesta passada.`,
+              });
+            }
+          }
+          sorted = all();
+          push({
+            line: "end",
+            done: true,
+            msg: `Ordenado! ${comp} comparações (sempre n(n−1)/2 = ${(n * (n - 1)) / 2}) e ${mov} troca(s).`,
+          });
+        }
+
+        if (algo === "bubble") {
+          let finished = false;
+          for (let i = 0; i < n - 1; i++) {
+            pass = i + 1;
+            let houve = false;
+            const lim = n - i; // primeiro índice da região ordenada
+            const limPtr = mode === "lista" && lim < n ? { limite: lim } : {};
+            push({
+              line: "pass",
+              ptr: Object.assign({ j: 0 }, limPtr),
+              vars: { i, houveTroca: "falso" },
+              msg: `Passada ${pass}: compara vizinhos de ${R(0)} até ${R(n - 1 - i)}.`,
+            });
+            for (let j = 0; j < n - 1 - i; j++) {
+              comp++;
+              const gt = V(j) > V(j + 1);
+              const p =
+                mode === "vetor"
+                  ? { j, "j+1": j + 1 }
+                  : Object.assign({ atual: j }, limPtr);
+              push({
+                line: gt ? "cmp" : "cmpNo",
+                cmp: [j, j + 1],
+                ptr: p,
+                vars: { i, j, houveTroca: houve ? "verdadeiro" : "falso" },
+                msg: `Compara ${V(j)} e ${V(j + 1)}: ${gt ? `${V(j)} &gt; ${V(j + 1)}, fora de ordem` : "estão em ordem, segue"}.`,
+              });
+              if (gt) {
+                const a = V(j),
+                  b = V(j + 1);
+                [slots[j], slots[j + 1]] = [slots[j + 1], slots[j]];
+                mov++;
+                houve = true;
+                push({
+                  line: "swap",
+                  swap: [j, j + 1],
+                  ptr: p,
+                  vars: { i, j, houveTroca: "verdadeiro" },
+                  msg:
+                    mode === "vetor"
+                      ? `Troca: ${a} passa para a direita de ${b}.`
+                      : `Troca os dados dos nós vizinhos: ${a} passa para a direita de ${b}.`,
+                });
+              }
+            }
+            sorted.push(n - 1 - i);
+            if (i === n - 2) sorted.push(0);
+            push({
+              line: "endPass",
+              ptr: mode === "lista" ? { limite: n - 1 - i } : {},
+              vars: { i, houveTroca: houve ? "verdadeiro" : "falso" },
+              passEnd: pass,
+              msg: `Fim da passada ${pass}: ${V(n - 1 - i)} “flutuou” até a posição final ${n - 1 - i}.${houve ? "" : " Nenhuma troca ocorreu."}`,
+            });
+            if (!houve) {
+              sorted = all();
+              push({
+                line: "early",
+                done: true,
+                vars: { houveTroca: "falso" },
+                msg: `Passada sem trocas: o ${mode} já está ordenado. Parada antecipada! ${comp} comparações e ${mov} troca(s).`,
+              });
+              finished = true;
+              break;
+            }
+          }
+          if (!finished) {
+            sorted = all();
+            push({
+              line: "end",
+              done: true,
+              msg: `Ordenado! ${comp} comparações e ${mov} troca(s).`,
+            });
+          }
+        }
+
+        if (algo === "insertion") {
+          prefix = [0];
+          for (let i = 1; i < n; i++) {
+            pass = i;
+            const keyId = slots[i],
+              key = els[keyId].v;
+            if (mode === "vetor") {
+              lifted = keyId;
+              let hole = i,
+                j = i - 1;
+              prefix = Array.from({ length: i + 1 }, (_, k) => k);
+              push({
+                line: "key",
+                focus: [hole],
+                ptr: { i, j },
+                vars: { i, chave: key, j },
+                msg: `i = ${i}: retira a chave ${key} de <code>vetor[${i}]</code>, abrindo uma lacuna.`,
+              });
+              while (true) {
+                if (j < 0) {
+                  push({
+                    line: "cmpEnd",
+                    focus: [hole],
+                    ptr: { i },
+                    vars: { i, chave: key, j: -1 },
+                    msg: "j = −1: chegou ao início do vetor, a chave vai para a posição 0.",
+                  });
+                  break;
+                }
+                comp++;
+                const gt = V(j) > key;
+                push({
+                  line: "cmp",
+                  cmp: [j],
+                  focus: [hole],
+                  ptr: { i, j },
+                  vars: { i, chave: key, j },
+                  msg: `Compara <code>vetor[${j}]</code> = ${V(j)} com a chave ${key}: ${gt ? "é maior, desloca para a direita" : "é menor ou igual, para aqui"}.`,
+                });
+                if (!gt) break;
+                const x = V(j);
+                slots[hole] = slots[j];
+                slots[j] = keyId;
+                hole = j;
+                mov++;
+                j--;
+                push({
+                  line: "shift",
+                  swap: [hole + 1],
+                  focus: [hole],
+                  ptr: { i, j: Math.max(j, 0) },
+                  vars: { i, chave: key, j },
+                  msg: `Desloca ${x} uma posição à direita: <code>vetor[${hole + 1}] = vetor[${hole}]</code>.`,
+                });
+              }
+              lifted = null;
+              prefix = Array.from({ length: i + 1 }, (_, k) => k);
+              push({
+                line: "insert",
+                swap: [hole],
+                ptr: { i },
+                vars: { i, chave: key, j },
+                passEnd: pass,
+                msg: `Insere a chave ${key} na lacuna: <code>vetor[${hole}] = ${key}</code>. O subvetor [0..${i}] está ordenado.`,
+              });
+            } else {
+              let pos = i - 1;
+              prefix = Array.from({ length: i }, (_, k) => k);
+              push({
+                line: "key",
+                focus: [i],
+                ptr: { atual: i, pos },
+                vars: { atual: key, pos: V(pos) },
+                msg: `atual = nó com ${key}. pos começa no nó anterior (${V(pos)}).`,
+              });
+              while (true) {
+                if (pos < 0) {
+                  push({
+                    line: "cmpEnd",
+                    focus: [i],
+                    ptr: { atual: i },
+                    vars: { atual: key, pos: "null" },
+                    msg: "pos = null: chegou ao início da lista.",
+                  });
+                  break;
+                }
+                comp++;
+                const gt = V(pos) > key;
+                push({
+                  line: gt ? "cmpGo" : "cmp",
+                  cmp: [pos],
+                  focus: [i],
+                  ptr: { atual: i, pos },
+                  vars: { atual: key, pos: V(pos) },
+                  msg: gt
+                    ? `${V(pos)} &gt; ${key}: pos anda para trás pelo ponteiro <code>anterior</code> (nada é deslocado).`
+                    : `${V(pos)} ≤ ${key}: a posição de inserção é logo após este nó.`,
+                });
+                if (!gt) break;
+                pos--;
+              }
+              if (pos !== i - 1) {
+                const node = slots.splice(i, 1)[0];
+                slots.splice(pos + 1, 0, node);
+                mov++;
+                prefix = Array.from({ length: i + 1 }, (_, k) => k);
+                push({
+                  line: "relink",
+                  swap: [pos + 1],
+                  ptr: pos >= 0 ? { pos } : {},
+                  vars: { atual: key },
+                  passEnd: pass,
+                  msg: `Desconecta o nó ${key} e o reinsere ${pos >= 0 ? `após o nó ${V(pos)}` : "no início (novo inicio)"}: 4 ponteiros religados em O(1), nenhum dado deslocado.`,
+                });
+              } else {
+                prefix = Array.from({ length: i + 1 }, (_, k) => k);
+                push({
+                  line: "noMove",
+                  ptr: { atual: i },
+                  vars: { atual: key },
+                  passEnd: pass,
+                  msg: `O nó ${key} já está na posição correta: nenhuma religação.`,
+                });
+              }
+            }
+          }
+          prefix = [];
+          sorted = all();
+          push({
+            line: "end",
+            done: true,
+            msg: `Ordenado! ${comp} comparações e ${mov} ${mode === "vetor" ? "deslocamento(s)" : "religação(ões)"}.`,
+          });
+        }
+        return { steps, els };
+      }
+      const valuesAt = (sim, k) =>
+        sim.steps[k].slots.map((id) => sim.els[id].v);
+
+      /* ============================================================ estado */
+      const SPEEDS = [1800, 1100, 650, 320, 120];
+      const st = {
+        algo: "selection",
+        mode: "vetor",
+        data: [],
+        sim: null,
+        cur: 0,
+        playing: false,
+        timer: null,
+        speed: 2,
+        seed: 2026,
+      };
+
+      /* ============================================================ renderização do palco */
+      let elNodes = [],
+        idxNodes = [],
+        ptrNodes = {},
+        geo = null;
+      function layout() {
+        const n = st.data.length,
+          stage = $("stage"),
+          track = $("track");
+        const avail = stage.clientWidth - 32;
+        if (st.mode === "vetor") {
+          const slotW = Math.max(30, Math.min(72, Math.floor(avail / n)));
+          geo = {
+            slotW,
+            pad: 16,
+            width: Math.max(avail + 32, n * slotW + 32),
+            barW: slotW - 8,
+            base: 230,
+            maxH: 150,
+            lift: 52,
+          };
+        } else {
+          const slotW = Math.max(
+            74,
+            Math.min(104, Math.floor((avail - 70) / n)),
+          );
+          geo = {
+            slotW,
+            pad: 46,
+            width: Math.max(avail + 32, n * slotW + 110),
+            nodeW: slotW - 24,
+            nodeTop: 64,
+          };
+        }
+        track.style.width = geo.width + "px";
+        track.style.height = (st.mode === "vetor" ? 330 : 250) + "px";
+      }
+      function buildStage() {
+        const track = $("track");
+        track.innerHTML = "";
+        elNodes = [];
+        idxNodes = [];
+        ptrNodes = {};
+        layout();
+        const n = st.data.length,
+          max = Math.max(...st.data, 1),
+          list = st.mode === "lista";
+        const x0 = (geo.width - n * geo.slotW) / 2;
+        geo.x0 = x0;
+        if (list) {
+          for (let s = 0; s < n; s++) {
+            const nd = document.createElement("div");
+            nd.className = "node";
+            nd.style.left =
+              x0 + s * geo.slotW + (geo.slotW - geo.nodeW) / 2 + "px";
+            nd.style.top = geo.nodeTop + "px";
+            nd.style.width = geo.nodeW + "px";
+            nd.innerHTML =
+              '<i title="anterior">◂</i><span></span><i title="proximo">▸</i>';
+            track.appendChild(nd);
+            if (s < n - 1) {
+              const lk = document.createElement("div");
+              lk.className = "link";
+              lk.textContent = "⇄";
+              lk.style.left =
+                x0 + s * geo.slotW + (geo.slotW + geo.nodeW) / 2 + "px";
+              lk.style.width = geo.slotW - geo.nodeW + "px";
+              lk.style.top = geo.nodeTop + 12 + "px";
+              track.appendChild(lk);
+            }
+          }
+          const nl = document.createElement("div");
+          nl.className = "nul";
+          nl.textContent = "null ←";
+          nl.style.left = x0 - 34 + "px";
+          nl.style.top = geo.nodeTop + 14 + "px";
+          track.appendChild(nl);
+          const nr = document.createElement("div");
+          nr.className = "nul";
+          nr.textContent = "→ null";
+          nr.style.left = x0 + n * geo.slotW - 6 + "px";
+          nr.style.top = geo.nodeTop + 14 + "px";
+          track.appendChild(nr);
+          [
+            ["inicio", 0],
+            ["fim", n - 1],
+          ].forEach(([t, s]) => {
+            const g = document.createElement("div");
+            g.className = "tag";
+            g.textContent = t + " ▼";
+            g.style.left = x0 + s * geo.slotW + "px";
+            g.style.width = geo.slotW + "px";
+            g.style.top = geo.nodeTop - 22 + "px";
+            track.appendChild(g);
+          });
+        }
+        st.sim.els.forEach((e) => {
+          const d = document.createElement("div");
+          d.className = "el" + (list ? " chip" : "");
+          d.textContent = e.v;
+          if (list) {
+            d.style.width = geo.nodeW - 36 + "px";
+            d.style.height = "38px";
+          } else {
+            d.style.width = geo.barW + "px";
+            d.style.height = Math.round(24 + (e.v / max) * geo.maxH) + "px";
+            if (geo.barW < 36) d.style.fontSize = "12px";
+          }
+          track.appendChild(d);
+          elNodes[e.id] = d;
+        });
+        for (let s = 0; s < n; s++) {
+          const ix = document.createElement("div");
+          ix.className = "idx";
+          ix.textContent = list ? "#" + s : s;
+          ix.style.left = x0 + s * geo.slotW + "px";
+          ix.style.width = geo.slotW + "px";
+          ix.style.top = (list ? geo.nodeTop + 50 : geo.base + 6) + "px";
+          track.appendChild(ix);
+          idxNodes.push(ix);
+        }
+      }
+      function slotX(s) {
+        return (
+          geo.x0 +
+          s * geo.slotW +
+          (st.mode === "vetor" ? 4 : (geo.slotW - (geo.nodeW - 36)) / 2)
+        );
+      }
+      function render() {
+        const sim = st.sim,
+          step = sim.steps[st.cur],
+          list = st.mode === "lista";
+        const cls = {};
+        step.slots.forEach((id, s) => {
+          const c = [];
+          if (step.prefix.includes(s)) c.push("prefix");
+          if (step.sorted.includes(s)) c.push("sorted");
+          if (step.focus.includes(s)) c.push("focus");
+          if (step.cmp.includes(s)) c.push("cmp");
+          if (step.swap.includes(s)) c.push("swap");
+          cls[id] = c;
+        });
+        step.slots.forEach((id, s) => {
+          const d = elNodes[id];
+          d.className =
+            "el" +
+            (list ? " chip" : "") +
+            (cls[id].length ? " " + cls[id][cls[id].length - 1] : "") +
+            (step.lifted === id ? " lifted focus" : "");
+          let y;
+          if (list) y = geo.nodeTop + 3;
+          else {
+            const h = parseFloat(d.style.height);
+            y = geo.base - h - (step.lifted === id ? geo.lift : 0);
+          }
+          d.style.transform = `translate(${slotX(s)}px, ${y}px)`;
+        });
+        // ponteiros
+        Object.values(ptrNodes).forEach((p) => (p.dataset.used = "0"));
+        const stack = {};
+        Object.entries(step.ptr).forEach(([name, s]) => {
+          if (s == null || s < 0 || s >= step.slots.length) return;
+          let p = ptrNodes[name];
+          if (!p) {
+            p = document.createElement("div");
+            p.className = "ptr";
+            p.innerHTML = `<span>${name}</span>`;
+            $("track").appendChild(p);
+            ptrNodes[name] = p;
+          }
+          const row = (stack[s] = (stack[s] || 0) + 1);
+          const top =
+            (list ? geo.nodeTop + 68 : geo.base + 24) + (row - 1) * 26;
+          p.style.width = geo.slotW + "px";
+          p.style.transform = `translate(${geo.x0 + s * geo.slotW}px, ${top}px)`;
+          p.style.display = "block";
+          p.dataset.used = "1";
+        });
+        Object.values(ptrNodes).forEach((p) => {
+          if (p.dataset.used === "0") p.style.display = "none";
+        });
+
+        // mensagem
+        const total = sim.steps.length - 1;
+        $("msgMeta").textContent =
+          `Passo ${st.cur} de ${total}` +
+          (step.pass
+            ? ` · ${st.algo === "insertion" ? "i = " + step.pass : "passada " + step.pass}`
+            : "") +
+          (step.done ? " · concluído" : "");
+        $("msgText").innerHTML = step.msg;
+        // código
+        const keys = (step.line || "").split(" ");
+        [...$("code").children].forEach((div) => {
+          div.classList.toggle(
+            "on",
+            div.dataset.k.split(" ").some((k) => keys.includes(k)),
+          );
+        });
+        const on = $("code").querySelector(".on");
+        if (on && st.playing === false) on.scrollIntoView({ block: "nearest" });
+        // contadores
+        $("sComp").textContent = step.comp;
+        $("sMov").textContent = step.mov;
+        $("sPass").textContent = step.pass || "–";
+        $("vars").innerHTML =
+          Object.entries(step.vars)
+            .map(([k, v]) => `<span>${k} = ${v}</span>`)
+            .join("") ||
+          '<span class="note" style="border:0;background:none">—</span>';
+        // controles
+        $("scrub").max = total;
+        $("scrub").value = st.cur;
+        $("scrubOut").textContent = `${st.cur} / ${total}`;
+        $("bPrev").disabled = $("bFirst").disabled = st.cur === 0;
+        $("bNext").disabled = $("bLast").disabled = st.cur === total;
+      }
+      function renderCode() {
+        const lines = CODE[st.algo][st.mode];
+        $("code").innerHTML = lines
+          .map(
+            ([t, k]) =>
+              `<div data-k="${k}">${t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(KW, '<span class="kw">$1</span>')}</div>`,
+          )
+          .join("");
+        $("codeNote").textContent =
+          st.mode === "vetor" ? "vetor" : "lista duplamente encadeada";
+      }
+      function renderInfo() {
+        const I = INFO[st.algo],
+          n = st.data.length;
+        const movLabel =
+          st.algo === "insertion"
+            ? st.mode === "vetor"
+              ? "Deslocamentos"
+              : "Religações"
+            : "Trocas";
+        $("sMovLabel").textContent = movLabel;
+        $("stageTitle").textContent =
+          `${I.name} em ${st.mode === "vetor" ? "vetor" : "lista duplamente encadeada"}`;
+        const c = (v) =>
+          `<td class="m ${v.includes("²") ? "badv" : "good"}">${v}</td>`;
+        $("cx").innerHTML =
+          `<tr><th>Melhor</th><th>Médio</th><th>Pior</th><th>Espaço</th></tr><tr>${c(I.best)}${c(I.avg)}${c(I.worst)}${c(I.space)}</tr>
+    <tr><th colspan="2">Estável?</th><th colspan="2">Adaptativo?</th></tr><tr><td colspan="2" class="${I.stable ? "good" : "badv"}">${I.stable ? "Sim" : "Não"}</td><td colspan="2" class="${I.adaptive ? "good" : "badv"}">${I.adaptive ? "Sim" : "Não"}</td></tr>`;
+        $("ref").innerHTML =
+          `Referência para n = ${n}: n(n−1)/2 = <span class="mono">${(n * (n - 1)) / 2}</span> comparações no pior caso; n − 1 = <span class="mono">${n - 1}</span> no melhor caso${st.algo === "selection" ? " (o Selection faz sempre n(n−1)/2)" : ""}.`;
+        const lg = [
+          ["c-default", "não processado"],
+          ["c-compare", "comparando"],
+          [
+            st.algo === "insertion" ? "c-focus" : "c-focus",
+            st.algo === "selection"
+              ? "menor atual"
+              : st.algo === "insertion"
+                ? "chave"
+                : null,
+          ],
+          [
+            "c-swap",
+            st.algo === "insertion"
+              ? st.mode === "vetor"
+                ? "deslocado/inserido"
+                : "religado"
+              : "trocado",
+          ],
+          ["c-prefix", st.algo === "insertion" ? "subvetor ordenado" : null],
+          ["c-sorted", "posição final"],
+        ];
+        $("legend").innerHTML = lg
+          .filter((x) => x[1])
+          .map(
+            ([v, t]) =>
+              `<span><b style="background:var(--${v})"></b>${t}</span>`,
+          )
+          .join("");
+        $("curVec").textContent = fmt(st.data);
+      }
+      function rebuild(keepStep) {
+        stop();
+        st.sim = generate(st.algo, st.mode, st.data);
+        st.cur = keepStep ? Math.min(st.cur, st.sim.steps.length - 1) : 0;
+        $("nodeNote").hidden = st.mode !== "lista";
+        renderCode();
+        renderInfo();
+        buildStage();
+        render();
+        newQuestion();
+      }
+
+      /* ============================================================ reprodução */
+      function setDur() {
+        document.documentElement.style.setProperty(
+          "--dur",
+          Math.min(420, Math.round(SPEEDS[st.speed] * 0.6)) + "ms",
+        );
+      }
+      function go(k) {
+        st.cur = Math.max(0, Math.min(st.sim.steps.length - 1, k));
+        render();
+      }
+      function stop() {
+        st.playing = false;
+        clearTimeout(st.timer);
+        $("bPlay").textContent = "▶ Reproduzir";
+      }
+      function tick() {
+        if (!st.playing) return;
+        if (st.cur >= st.sim.steps.length - 1) {
+          stop();
+          return;
+        }
+        go(st.cur + 1);
+        st.timer = setTimeout(tick, SPEEDS[st.speed]);
+      }
+      function play() {
+        if (st.cur >= st.sim.steps.length - 1) go(0);
+        st.playing = true;
+        $("bPlay").textContent = "⏸ Pausar";
+        st.timer = setTimeout(tick, Math.min(400, SPEEDS[st.speed]));
+      }
+      $("bPlay").onclick = () => (st.playing ? stop() : play());
+      $("bNext").onclick = () => {
+        stop();
+        go(st.cur + 1);
+      };
+      $("bPrev").onclick = () => {
+        stop();
+        go(st.cur - 1);
+      };
+      $("bFirst").onclick = () => {
+        stop();
+        go(0);
+      };
+      $("bLast").onclick = () => {
+        stop();
+        go(st.sim.steps.length - 1);
+      };
+      $("scrub").oninput = (e) => {
+        stop();
+        go(+e.target.value);
+      };
+      function setSpeed(k) {
+        st.speed = k;
+        [...$("speedSeg").children].forEach((b) =>
+          b.setAttribute("aria-pressed", String(+b.dataset.speed === k)),
+        );
+        setDur();
+      }
+      $("speedSeg").onclick = (e) => {
+        const b = e.target.closest("button");
+        if (b) setSpeed(+b.dataset.speed);
+      };
+      document.addEventListener("keydown", (e) => {
+        if (e.target.matches("input, select, textarea")) return;
+        if (
+          document.body.classList.contains("prova") ||
+          document.body.classList.contains("gate-on") ||
+          !$("telao").hidden
+        )
+          return;
+        if (e.key === "ArrowRight") {
+          e.preventDefault();
+          $("bNext").click();
+        } else if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          $("bPrev").click();
+        } else if (e.key === " ") {
+          e.preventDefault();
+          $("bPlay").click();
+        } else if (e.key === "Home") $("bFirst").click();
+        else if (e.key === "End") $("bLast").click();
+        else if (/^[1-5]$/.test(e.key)) setSpeed(+e.key - 1);
+      });
+      $("algoSeg").onclick = (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        st.algo = b.dataset.algo;
+        [...$("algoSeg").children].forEach((x) =>
+          x.setAttribute("aria-pressed", String(x === b)),
+        );
+        rebuild();
+      };
+      $("modeSeg").onclick = (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        st.mode = b.dataset.mode;
+        [...$("modeSeg").children].forEach((x) =>
+          x.setAttribute("aria-pressed", String(x === b)),
+        );
+        rebuild();
+      };
+      let rz;
+      window.addEventListener("resize", () => {
+        clearTimeout(rz);
+        rz = setTimeout(() => {
+          buildStage();
+          render();
+        }, 120);
+      });
+
+      /* ============================================================ geração de dados */
+      $("fSize").oninput = (e) => ($("fSizeOut").textContent = e.target.value);
+      function genFromForm() {
+        const seed = Math.max(
+          1,
+          Math.min(999999, parseInt($("fSeed").value, 10) || 1),
+        );
+        $("fSeed").value = seed;
+        $("genErr").textContent = "";
+        st.data = makeData(
+          +$("fSize").value,
+          $("fKind").value,
+          +$("fMax").value,
+          seed,
+        );
+        rebuild();
+      }
+      $("bGen").onclick = genFromForm;
+      $("bRand").onclick = () => {
+        $("fSeed").value = 1 + Math.floor(Math.random() * 999999);
+        genFromForm();
+      };
+      $("bManual").onclick = () => {
+        const nums = parseNums($("fManual").value);
+        if (nums.length < 2 || nums.length > 16) {
+          $("genErr").textContent =
+            "Digite entre 2 e 16 números inteiros, por exemplo: 5, 3, 4, 1, 2.";
+          return;
+        }
+        if (nums.some((x) => x < 0 || x > 999)) {
+          $("genErr").textContent =
+            "Use valores entre 0 e 999 para que as barras fiquem legíveis.";
+          return;
+        }
+        $("genErr").textContent = "";
+        st.data = nums;
+        rebuild();
+      };
+      $("fManual").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") $("bManual").click();
+      });
+
+      /* ============================================================ treino */
+      const quiz = { q: null, right: 0, total: 0, answered: false };
+      function passName(k) {
+        return st.algo === "insertion"
+          ? `após inserir o elemento de índice i = ${k}`
+          : `ao final da passada ${k}`;
+      }
+      function newQuestion() {
+        const sim = st.sim,
+          ends = sim.steps.map((s, i) => [s.passEnd, i]).filter((x) => x[0]);
+        const last = sim.steps[sim.steps.length - 1];
+        const mvName =
+          st.algo === "insertion"
+            ? st.mode === "vetor"
+              ? "deslocamentos"
+              : "religações de nós"
+            : "trocas";
+        const kinds = ends.length
+          ? ["state", "state", "comp", "mov"]
+          : ["comp", "mov"];
+        const kind = kinds[Math.floor(Math.random() * kinds.length)];
+        const what = st.mode === "vetor" ? "o vetor" : "a lista";
+        if (kind === "state") {
+          const pick =
+            ends[Math.floor(Math.random() * Math.min(ends.length, 3))];
+          quiz.q = {
+            kind,
+            answer: valuesAt(sim, pick[1]),
+            step: pick[1],
+            text: `${INFO[st.algo].name} aplicado a ${fmt(st.data)}: como fica ${what} ${passName(pick[0])}?`,
+          };
+        } else if (kind === "comp") {
+          quiz.q = {
+            kind,
+            answer: last.comp,
+            step: sim.steps.length - 1,
+            text: `${INFO[st.algo].name} aplicado a ${fmt(st.data)}: quantas comparações entre elementos são feitas até o fim?`,
+          };
+        } else {
+          quiz.q = {
+            kind,
+            answer: last.mov,
+            step: sim.steps.length - 1,
+            text: `${INFO[st.algo].name} aplicado a ${fmt(st.data)}: quantas ${mvName} são feitas até o fim?`,
+          };
+        }
+        quiz.answered = false;
+        $("qText").textContent = quiz.q.text;
+        $("qAns").value = "";
+        $("qFb").hidden = true;
+        $("qAns").placeholder =
+          kind === "state" ? "ex.: 1, 3, 4, 5, 2" : "um número";
+      }
+      function showFb(ok, html) {
+        const f = $("qFb");
+        f.hidden = false;
+        f.className = "feedback " + (ok ? "ok" : "no");
+        f.innerHTML = html;
+      }
+      const ansText = () =>
+        Array.isArray(quiz.q.answer)
+          ? fmt(quiz.q.answer)
+          : String(quiz.q.answer);
+      $("bCheck").onclick = () => {
+        const got = parseNums($("qAns").value);
+        if (!got.length) {
+          showFb(false, "Digite uma resposta antes de verificar.");
+          return;
+        }
+        const ok = Array.isArray(quiz.q.answer)
+          ? got.length === quiz.q.answer.length &&
+            got.every((v, i) => v === quiz.q.answer[i])
+          : got.length === 1 && got[0] === quiz.q.answer;
+        if (!quiz.answered) {
+          quiz.total++;
+          if (ok) quiz.right++;
+          quiz.answered = true;
+        }
+        $("score").textContent = `Acertos: ${quiz.right} / ${quiz.total}`;
+        showFb(
+          ok,
+          ok ? "Correto!" : "Ainda não. Revise a animação ou tente de novo.",
+        );
+      };
+      $("bShow").onclick = () => {
+        if (!quiz.answered) {
+          quiz.total++;
+          quiz.answered = true;
+          $("score").textContent = `Acertos: ${quiz.right} / ${quiz.total}`;
+        }
+        showFb(true, `Resposta: <span class="mono">${ansText()}</span>`);
+      };
+      $("bGoto").onclick = () => {
+        stop();
+        go(quiz.q.step);
+        $("stage").scrollIntoView({ behavior: "smooth", block: "center" });
+      };
+      $("bNewQ").onclick = newQuestion;
+      $("qAns").addEventListener("keydown", (e) => {
+        if (e.key === "Enter") $("bCheck").click();
+      });
+
+      /* ============================================================ folha de exercícios */
+      function buildSheet() {
+        const count = +$("wCount").value,
+          size = +$("wSize").value,
+          mode = $("wStruct").value,
+          key = $("wKey").checked;
+        const seed = 1 + Math.floor(Math.random() * 999999),
+          r = mulberry32(seed);
+        const algos = ["selection", "bubble", "insertion"];
+        const kinds = ["random", "random", "nearly", "reversed", "dups"];
+        const what = mode === "vetor" ? "vetor" : "lista duplamente encadeada";
+        let out = `LISTA DE EXERCÍCIOS — ALGORITMOS DE ORDENAÇÃO (${what})\nCódigo da lista: ${seed}\n\n`,
+          gab = "GABARITO\n\n";
+        for (let q = 0; q < count; q++) {
+          const algo = algos[q % 3],
+            kind = kinds[Math.floor(r() * kinds.length)];
+          const data = makeData(size, kind, 99, Math.floor(r() * 999999) + 1);
+          const sim = generate(algo, mode, data),
+            ends = sim.steps.filter((s) => s.passEnd),
+            last = sim.steps[sim.steps.length - 1];
+          const mvName =
+            algo === "insertion"
+              ? mode === "vetor"
+                ? "deslocamentos"
+                : "religações"
+              : "trocas";
+          const unit =
+            algo === "insertion" ? "inserção (i = 1, 2, …)" : "passada";
+          out += `${q + 1}) Aplique o ${INFO[algo].name} à ${mode === "vetor" ? "entrada" : "lista"} ${fmt(data)}.\n   a) Mostre o estado ao final de cada ${unit}.\n   b) Quantas comparações e quantas ${mvName} foram feitas?\n\n`;
+          gab += `${q + 1}) ${INFO[algo].name} — ${fmt(data)}\n`;
+          ends.forEach((s) => {
+            gab += `   ${algo === "insertion" ? "i = " + s.passEnd : "passada " + s.passEnd}: ${fmt(s.slots.map((id) => sim.els[id].v))}\n`;
+          });
+          if (algo === "bubble" && last.line === "early")
+            gab += "   (parada antecipada: passada sem trocas)\n";
+          gab += `   comparações = ${last.comp}; ${mvName} = ${last.mov}\n\n`;
+        }
+        $("sheet").textContent = out + (key ? gab : "");
+      }
+      $("bSheet").onclick = buildSheet;
+      $("wKey").onchange = buildSheet;
+      $("bCopy").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText($("sheet").textContent);
+          $("copyMsg").textContent = "Copiado.";
+        } catch {
+          $("copyMsg").textContent =
+            "Não foi possível copiar: selecione o texto e use Ctrl+C.";
+        }
+        setTimeout(() => ($("copyMsg").textContent = ""), 3000);
+      };
+
+      /* ============================================================ início */
+      st.data = [5, 3, 4, 1, 2, 9, 7, 6];
+      $("fSize").value = 8;
+      $("fSizeOut").textContent = "8";
+      setDur();
+      rebuild();
+      buildSheet();
+      window.SIM = {
+        load(algo, mode, data) {
+          st.algo = algo;
+          st.mode = mode;
+          st.data = data.slice();
+          [...$("algoSeg").children].forEach((x) =>
+            x.setAttribute("aria-pressed", String(x.dataset.algo === algo)),
+          );
+          [...$("modeSeg").children].forEach((x) =>
+            x.setAttribute("aria-pressed", String(x.dataset.mode === mode)),
+          );
+          rebuild();
+          $("stage").scrollIntoView({ behavior: "smooth", block: "center" });
+        },
+      };
+    </script>
+    <script>
+      (() => {
+        "use strict";
+        const cq = (s, r = document) => r.querySelector(s),
+          cqa = (s, r = document) => [...r.querySelectorAll(s)];
+        const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const esc = (s) =>
+          String(s).replace(
+            /[&<>"]/g,
+            (c) =>
+              ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c],
+          );
+
+        /* ===== MOTOR ORDENAÇÃO: idêntico na página e no Apps Script (sorteia os vetores da rodada e corrige as respostas) ===== */
+        var ORD_QUIZ_N = 6;
+        var ORD_QUIZ_PTS = 2;
+        /* Pontos de cada campo. Vetores valem o peso em cada posição. Total: 16 + 16 + 12 = 44. */
+        var ORD_PESOS = {
+          p1: { a: 1, b: 1, c: 2, d: 2 },
+          p2: { a: 1, b: 2, c: 1, d: 2 },
+        };
+        function oRng_(seed) {
+          var a = seed >>> 0;
+          return function () {
+            a |= 0;
+            a = (a + 0x6d2b79f5) | 0;
+            var t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+          };
+        }
+        function oVetor_(rnd, n) {
+          var pool = [],
+            i,
+            j,
+            x;
+          for (i = 10; i <= 99; i++) pool.push(i);
+          for (i = pool.length - 1; i > 0; i--) {
+            j = Math.floor(rnd() * (i + 1));
+            x = pool[i];
+            pool[i] = pool[j];
+            pool[j] = x;
+          }
+          return pool.slice(0, n);
+        }
+        /* Bubble Sort com houveTroca: estado ao final de cada passada executada, comparações e trocas. */
+        function oBubble_(v0) {
+          var v = v0.slice(),
+            n = v.length,
+            passes = [],
+            comp = 0,
+            trocas = 0,
+            i,
+            j,
+            x,
+            houve;
+          for (i = 0; i < n - 1; i++) {
+            houve = false;
+            for (j = 0; j < n - 1 - i; j++) {
+              comp++;
+              if (v[j] > v[j + 1]) {
+                x = v[j];
+                v[j] = v[j + 1];
+                v[j + 1] = x;
+                trocas++;
+                houve = true;
+              }
+            }
+            passes.push(v.slice());
+            if (!houve) break;
+          }
+          return { passes: passes, comp: comp, trocas: trocas };
+        }
+        /* Selection Sort: troca só quando o menor não está na fronteira. */
+        function oSelection_(v0) {
+          var v = v0.slice(),
+            n = v.length,
+            passes = [],
+            comp = 0,
+            trocas = 0,
+            i,
+            j,
+            m,
+            x;
+          for (i = 0; i < n - 1; i++) {
+            m = i;
+            for (j = i + 1; j < n; j++) {
+              comp++;
+              if (v[j] < v[m]) m = j;
+            }
+            if (m !== i) {
+              x = v[i];
+              v[i] = v[m];
+              v[m] = x;
+              trocas++;
+            }
+            passes.push(v.slice());
+          }
+          return { passes: passes, comp: comp, trocas: trocas };
+        }
+        /* Insertion Sort: estado após inserir o elemento de índice i (passes[i-1]); deslocamentos = inversões. */
+        function oInsertion_(v0) {
+          var v = v0.slice(),
+            n = v.length,
+            passes = [],
+            comp = 0,
+            desl = 0,
+            i,
+            j,
+            chave;
+          for (i = 1; i < n; i++) {
+            chave = v[i];
+            j = i - 1;
+            while (j >= 0) {
+              comp++;
+              if (v[j] <= chave) break;
+              v[j + 1] = v[j];
+              desl++;
+              j--;
+            }
+            v[j + 1] = chave;
+            passes.push(v.slice());
+          }
+          return { passes: passes, comp: comp, desl: desl };
+        }
+        function oIgual_(a, b) {
+          return JSON.stringify(a) === JSON.stringify(b);
+        }
+        /* Vetores da rodada (6 elementos distintos entre 10 e 99). */
+        function oExercicios_(semente) {
+          var rnd = oRng_((semente ^ 0x3c51e7) >>> 0),
+            v,
+            b,
+            s,
+            ins,
+            k,
+            t;
+          for (t = 0; t < 500; t++) {
+            v = oVetor_(rnd, 6);
+            b = oBubble_(v);
+            if (
+              b.passes.length >= 4 &&
+              !oIgual_(b.passes[0], b.passes[1]) &&
+              b.trocas >= 6
+            )
+              break;
+          }
+          var p1 = { v: v };
+          for (t = 0; t < 500; t++) {
+            v = oVetor_(rnd, 6);
+            s = oSelection_(v);
+            ins = oInsertion_(v);
+            k = 3 + Math.floor(rnd() * 2);
+            if (
+              s.trocas >= 3 &&
+              s.trocas <= 5 &&
+              !oIgual_(s.passes[1], s.passes[4]) &&
+              !oIgual_(ins.passes[k - 1], v) &&
+              !oIgual_(ins.passes[k - 1], ins.passes[k - 2]) &&
+              ins.desl >= 5
+            )
+              break;
+          }
+          return { p1: p1, p2: { v: v, k: k } };
+        }
+        function oGabarito_(ex) {
+          var b = oBubble_(ex.p1.v),
+            s = oSelection_(ex.p2.v),
+            ins = oInsertion_(ex.p2.v);
+          return {
+            p1: { a: b.passes[0], b: b.passes[1], c: b.comp, d: b.trocas },
+            p2: {
+              a: s.passes[1],
+              b: s.trocas,
+              c: ins.passes[ex.p2.k - 1],
+              d: ins.desl,
+            },
+          };
+        }
+        function oNum_(v) {
+          if (v === null || v === undefined || v === "") return null;
+          var n = Number(v);
+          return isFinite(n) ? n : null;
+        }
+        /** Correção: compara cada campo com o gabarito; questões teóricas guardam o índice original da alternativa (0 é a certa). */
+        function oCorrige_(semente, resp) {
+          resp = resp || {};
+          var g = oGabarito_(oExercicios_(semente)),
+            pontos = 0,
+            max = 0,
+            det = { p1: 0, p2: 0, quiz: 0 };
+          for (var e in ORD_PESOS) {
+            var r = resp[e] || {};
+            for (var k in ORD_PESOS[e]) {
+              var w = ORD_PESOS[e][k],
+                gv = g[e][k];
+              if (Object.prototype.toString.call(gv) === "[object Array]") {
+                var rv =
+                  Object.prototype.toString.call(r[k]) === "[object Array]"
+                    ? r[k]
+                    : [];
+                for (var i = 0; i < gv.length; i++) {
+                  max += w;
+                  if (oNum_(rv[i]) === gv[i]) {
+                    pontos += w;
+                    det[e] += w;
+                  }
+                }
+              } else {
+                max += w;
+                if (oNum_(r[k]) === gv) {
+                  pontos += w;
+                  det[e] += w;
+                }
+              }
+            }
+          }
+          var qz = resp.quiz || {};
+          for (var q = 0; q < ORD_QUIZ_N; q++) {
+            max += ORD_QUIZ_PTS;
+            if (qz["q" + q] === 0) {
+              pontos += ORD_QUIZ_PTS;
+              det.quiz += ORD_QUIZ_PTS;
+            }
+          }
+          return { pontos: pontos, max: max, det: det };
+        }
+        /* ===== fim do motor ===== */
+
+        const LOCK_SVG =
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="10.5" width="16" height="10" rx="2"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3"/></svg>';
+        cqa(".lockchip").forEach((c) => {
+          c.innerHTML = LOCK_SVG + "trancado";
+        });
+
+        /* ================= Competição: configuração ================= */
+        // 1) Cole aqui a URL do App da Web do Google Apps Script (termina em /exec):
+        const SCRIPT_URL =
+          "https://script.google.com/macros/s/AKfycbxeL3nqQfJ0zR_YOhoaxPY9cqAX8oPJ-UQvsAOj3S0iV1WpAZeP5vdIN-yTfub1kXZV/exec";
+        // 2) Identificação da turma, gravada junto com cada envio:
+        const TURMA = "CC3TA";
+        const CONFIGURED =
+          /^https:\/\/script\.google(usercontent)?\.com\/.+\/exec$/.test(
+            SCRIPT_URL,
+          );
+        const SEMENTE_TESTE = 20261113;
+        const uuid = () =>
+          window.crypto && crypto.randomUUID
+            ? crypto.randomUUID()
+            : "x" +
+              Date.now().toString(36) +
+              Math.random().toString(36).slice(2);
+        const mmss = (s) => {
+          s = Math.max(0, Math.round(s));
+          const h = Math.floor(s / 3600),
+            m = Math.floor((s % 3600) / 60),
+            x = s % 60;
+          return (
+            (h
+              ? h + ":" + String(m).padStart(2, "0")
+              : String(m).padStart(2, "0")) +
+            ":" +
+            String(x).padStart(2, "0")
+          );
+        };
+        const hora = (iso) => {
+          try {
+            return new Date(iso).toLocaleTimeString("pt-BR");
+          } catch (_) {
+            return "";
+          }
+        };
+        const fmtV = (a) => "[" + a.join(", ") + "]";
+
+        /* ---------- identificação do dispositivo (o Apps Script não recebe o IP) ----------
+   DEV: identificador aleatório gravado em três lugares (localStorage, cookie e IndexedDB):
+        apagar um deles não basta para "virar outro computador".
+   IMPRESSAO: resumo das características do navegador e da máquina; serve só para
+        alertar o professor, porque computadores idênticos de laboratório podem coincidir. */
+        const DEV_KEY = "ordenacao-dispositivo";
+        function lerCookie(n) {
+          try {
+            const m = document.cookie.match(
+              new RegExp("(?:^|; )" + n + "=([^;]*)"),
+            );
+            return m ? decodeURIComponent(m[1]) : null;
+          } catch (_) {
+            return null;
+          }
+        }
+        function idbOpen() {
+          return new Promise((ok, no) => {
+            try {
+              const r = indexedDB.open("ordenacao", 1);
+              r.onupgradeneeded = () => r.result.createObjectStore("kv");
+              r.onsuccess = () => ok(r.result);
+              r.onerror = () => no(r.error);
+            } catch (e) {
+              no(e);
+            }
+          });
+        }
+        function idbGet() {
+          return idbOpen()
+            .then(
+              (db) =>
+                new Promise((ok) => {
+                  const t = db.transaction("kv").objectStore("kv").get("dev");
+                  t.onsuccess = () => ok(t.result || null);
+                  t.onerror = () => ok(null);
+                }),
+            )
+            .catch(() => null);
+        }
+        function idbPut(id) {
+          idbOpen()
+            .then((db) => {
+              db.transaction("kv", "readwrite")
+                .objectStore("kv")
+                .put(id, "dev");
+            })
+            .catch(() => {});
+        }
+        function gravaDev(id) {
+          try {
+            localStorage.setItem(DEV_KEY, id);
+          } catch (_) {}
+          try {
+            document.cookie = `${DEV_KEY}=${encodeURIComponent(id)}; max-age=31536000; path=/; SameSite=Lax`;
+          } catch (_) {}
+          idbPut(id);
+        }
+        let DEV = (() => {
+          let v = null;
+          try {
+            v = localStorage.getItem(DEV_KEY);
+          } catch (_) {}
+          return v || lerCookie(DEV_KEY);
+        })();
+        const devPronto = (async () => {
+          if (!DEV) DEV = await idbGet();
+          if (!DEV) DEV = "d-" + uuid();
+          gravaDev(DEV);
+          return DEV;
+        })();
+        function fnv(s) {
+          let h1 = 0x811c9dc5,
+            h2 = 0x9747b28c;
+          for (let i = 0; i < s.length; i++) {
+            const c = s.charCodeAt(i);
+            h1 = Math.imul(h1 ^ c, 16777619);
+            h2 = Math.imul(h2 ^ c, 2246822519);
+          }
+          return (
+            (h1 >>> 0).toString(16).padStart(8, "0") +
+            (h2 >>> 0).toString(16).padStart(8, "0")
+          );
+        }
+        const IMPRESSAO = (() => {
+          const p = [
+            navigator.userAgent,
+            navigator.language,
+            (navigator.languages || []).join(","),
+            navigator.platform,
+            `${screen.width}x${screen.height}x${screen.colorDepth}`,
+            window.devicePixelRatio,
+            Intl.DateTimeFormat().resolvedOptions().timeZone,
+            navigator.hardwareConcurrency,
+            navigator.deviceMemory || "",
+            navigator.maxTouchPoints,
+          ];
+          try {
+            const c = document.createElement("canvas");
+            c.width = 240;
+            c.height = 40;
+            const x = c.getContext("2d");
+            x.textBaseline = "top";
+            x.font = "16px Arial";
+            x.fillStyle = "#f60";
+            x.fillRect(100, 1, 62, 20);
+            x.fillStyle = "#069";
+            x.fillText("Ordenação ⇄ 3,14 ✓", 2, 15);
+            p.push(c.toDataURL());
+          } catch (_) {}
+          try {
+            const g = document.createElement("canvas").getContext("webgl"),
+              d = g && g.getExtension("WEBGL_debug_renderer_info");
+            if (d)
+              p.push(
+                g.getParameter(d.UNMASKED_VENDOR_WEBGL),
+                g.getParameter(d.UNMASKED_RENDERER_WEBGL),
+              );
+          } catch (_) {}
+          return fnv(p.join("|"));
+        })();
+
+        /* ---------- estado do aluno (fica neste navegador) ---------- */
+        const STORE_KEY = "ordenacao-competicao-v1";
+        const nul = (n) => Array(n).fill(null);
+        const vazio = () => ({
+          p1: { a: nul(6), b: nul(6), c: null, d: null },
+          p2: { a: nul(6), b: null, c: nul(6), d: null },
+        });
+        function loadState() {
+          try {
+            const s = JSON.parse(localStorage.getItem(STORE_KEY));
+            if (s && s.aluno && s.p1 && s.p2) return s;
+          } catch (_) {}
+          return null;
+        }
+        const ST =
+          loadState() ||
+          Object.assign(
+            {
+              aluno: uuid(),
+              nome: "",
+              mat: "",
+              rodada: null,
+              semente: null,
+              enviado: null,
+              quiz: {},
+              qseed: Math.floor(Math.random() * 2147483647),
+            },
+            vazio(),
+          );
+        function saveState() {
+          try {
+            localStorage.setItem(STORE_KEY, JSON.stringify(ST));
+          } catch (_) {}
+        }
+        const SRV = {
+          status: CONFIGURED ? "carregando" : "teste",
+          inicio: 0,
+          fim: 0,
+          offset: 0,
+          semente: CONFIGURED ? null : SEMENTE_TESTE,
+        };
+        const nowSrv = () => Date.now() + SRV.offset;
+        let EXS = null,
+          GAB = null;
+        const respostas = () => ({ p1: ST.p1, p2: ST.p2, quiz: ST.quiz });
+        const nota = () =>
+          SRV.semente
+            ? oCorrige_(SRV.semente, respostas())
+            : { pontos: 0, max: 44, det: { p1: 0, p2: 0, quiz: 0 } };
+        const acabou = () =>
+          !CONFIGURED ||
+          SRV.status === "encerrada" ||
+          (SRV.status === "andamento" && nowSrv() > SRV.fim);
+
+        /* ---------- questões práticas: campos numéricos ligados ao estado ---------- */
+        const CORR = { p1: false, p2: false };
+        const NCAMPOS = { p1: 14, p2: 14 };
+        const editable = (k) =>
+          !!EXS && !CORR[k] && !ST.enviado && !(CONFIGURED && acabou());
+        const getP = (o, path) => {
+          const [e, k, i] = path.split(".");
+          const v = o[e][k];
+          return i == null ? v : v[+i];
+        };
+        function setP(path, val) {
+          const [e, k, i] = path.split(".");
+          if (i == null) ST[e][k] = val;
+          else ST[e][k][+i] = val;
+        }
+        function inp(path, lab, idx) {
+          const k = path.slice(0, 2),
+            corr = CORR[k],
+            v = getP(ST, path),
+            g = getP(GAB, path),
+            ok = oNum_(v) === g;
+          return `<span class="ib${idx == null ? " wide" : ""}${corr ? (ok ? " okc" : " badc") : ""}"><input type="number" step="1" inputmode="numeric" data-p="${path}" value="${v == null ? "" : esc(v)}" aria-label="${esc(lab)}"${editable(k) ? "" : " disabled"}>${idx != null ? `<small class="ix">[${idx}]</small>` : ""}${corr ? `<small class="gabv">${ok ? "certo" : "certo: " + g}</small>` : ""}</span>`;
+        }
+        const vecIn = (base, n, nm) =>
+          `<div class="vrow">${Array.from({ length: n }, (_, i) => inp(`${base}.${i}`, `${nm}, posição ${i}`, i)).join("")}</div>`;
+        const vecShow = (nm, v) =>
+          `<div class="vrow"><span class="vname">${nm} =</span>${v.map((x, i) => `<span class="vbox"><b>${x}</b><small>[${i}]</small></span>`).join("")}</div>`;
+        function ptsEx(k) {
+          let p = 0,
+            mx = 0;
+          for (const f in ORD_PESOS[k]) {
+            const w = ORD_PESOS[k][f],
+              g = GAB[k][f],
+              r = ST[k][f];
+            if (Array.isArray(g))
+              g.forEach((x, i) => {
+                mx += w;
+                if (oNum_(r[i]) === x) p += w;
+              });
+            else {
+              mx += w;
+              if (oNum_(r) === g) p += w;
+            }
+          }
+          return [p, mx];
+        }
+        function filled(k) {
+          let c = 0;
+          for (const f in ST[k]) {
+            const r = ST[k][f];
+            if (Array.isArray(r)) c += r.filter((x) => x != null).length;
+            else if (r != null) c++;
+          }
+          return c;
+        }
+        const HTMLX = {
+          p1: () => {
+            const X = EXS.p1;
+            return `<div class="sub-card"><p>Aplique o <b>Bubble Sort</b> (com <span class="mono">houveTroca</span>) ao vetor:</p>${vecShow("V", X.v)}</div>
+    <div class="cgrid">
+      <div class="sub-card"><span class="lbl">(a) Vetor ao final da passada 1 · 6 pontos</span>${vecIn("p1.a", 6, "Passada 1")}
+        <span class="lbl">(b) Vetor ao final da passada 2 · 6 pontos</span>${vecIn("p1.b", 6, "Passada 2")}</div>
+      <div class="sub-card"><span class="lbl">Execução completa · 2 pontos cada</span>
+        <div class="qi"><span>(c) Total de comparações até o algoritmo parar (inclua a passada sem trocas)</span>${inp("p1.c", "Item c: comparações")}</div>
+        <div class="qi"><span>(d) Total de trocas</span>${inp("p1.d", "Item d: trocas")}</div></div>
+    </div>`;
+          },
+          p2: () => {
+            const X = EXS.p2;
+            return `<div class="sub-card"><p>Considere o vetor abaixo. Cada algoritmo parte deste vetor original.</p>${vecShow("W", X.v)}</div>
+    <div class="cgrid">
+      <div class="sub-card"><span class="lbl">Selection Sort</span>
+        <span>(a) Vetor ao final da passada 2 · 6 pontos</span>${vecIn("p2.a", 6, "Selection, passada 2")}
+        <div class="qi"><span>(b) Total de trocas até ordenar (não conte quando o menor já está na fronteira) · 2 pontos</span>${inp("p2.b", "Item b: trocas do Selection")}</div></div>
+      <div class="sub-card"><span class="lbl">Insertion Sort</span>
+        <span>(c) Vetor logo após inserir o elemento de índice i = ${X.k} · 6 pontos</span>${vecIn("p2.c", 6, `Insertion, i = ${X.k}`)}
+        <div class="qi"><span>(d) Total de deslocamentos até ordenar · 2 pontos</span>${inp("p2.d", "Item d: deslocamentos do Insertion")}</div></div>
+    </div>`;
+          },
+        };
+        const PASSOS = {
+          p1: [["bubble", "Bubble Sort passo a passo"]],
+          p2: [
+            ["selection", "Selection Sort passo a passo"],
+            ["insertion", "Insertion Sort passo a passo"],
+          ],
+        };
+        function renderComp(k) {
+          const box = cq(`[data-ex="${k}"]`);
+          if (!EXS) {
+            box.innerHTML = "";
+            return;
+          }
+          const over = acabou(),
+            ed = editable(k);
+          box.innerHTML =
+            HTMLX[k]() +
+            `<div class="row"><button class="btn danger" type="button" data-r="reset"${ed ? "" : " disabled"}>Limpar respostas</button><button class="btn" type="button" data-r="corr"${over ? "" : " hidden"}>${CORR[k] ? (CONFIGURED ? "Ver minhas respostas" : "Voltar a editar") : "Ver correção"}</button>${PASSOS[k].map(([a, t]) => `<button class="btn" type="button" data-step="${a}"${over ? "" : " hidden"}>${t}</button>`).join("")}<span class="sp"></span><span class="expts" data-r="pts"></span></div><div class="send-panel" data-r="confirm" hidden></div><div class="fb" data-r="fb" aria-live="polite"></div>`;
+          exPts(k);
+        }
+        function exPts(k) {
+          const box = cq(`[data-ex="${k}"]`),
+            el = box.querySelector('[data-r="pts"]'),
+            fb = box.querySelector('[data-r="fb"]');
+          if (!el) return;
+          if (CORR[k]) {
+            const [p, mx] = ptsEx(k);
+            el.textContent = `${p} de ${mx} pontos`;
+            fb.className = "fb" + (p === mx ? " ok" : "");
+            fb.innerHTML = `<b>${p} de ${mx} pontos.</b> Verde: certo; vermelho: errado, com a resposta certa embaixo do campo. Os botões “passo a passo” abrem o vetor no simulador.`;
+          } else {
+            el.textContent = `${filled(k)} de ${NCAMPOS[k]} campos preenchidos`;
+            fb.className = "fb";
+            fb.textContent = ST.enviado
+              ? "Respostas enviadas. O envio é único e não pode ser refeito nem alterado."
+              : editable(k)
+                ? "As respostas ficam salvas neste navegador até você enviar. O envio é único: depois dele, nada pode ser alterado."
+                : "Respostas enviadas ficam como estão.";
+          }
+        }
+        function askReset(k) {
+          if (!editable(k)) return;
+          const c = cq(`[data-ex="${k}"] [data-r="confirm"]`);
+          c.hidden = false;
+          c.innerHTML =
+            '<span>Apagar todas as respostas desta questão?</span><div class="row"><button class="btn primary" type="button" data-a="go">Apagar</button><button class="btn" type="button" data-a="no">Cancelar</button></div>';
+          c.onclick = (ev) => {
+            const b = ev.target.closest("[data-a]");
+            if (!b) return;
+            c.hidden = true;
+            if (b.dataset.a === "go") {
+              ST[k] = vazio()[k];
+              saveState();
+              renderComp(k);
+              updPts();
+            }
+          };
+        }
+        function passo(k, a) {
+          if (!window.SIM) return;
+          const v = k === "p1" ? EXS.p1.v : EXS.p2.v;
+          window.SIM.load(a, "vetor", v.slice());
+        }
+        ["p1", "p2"].forEach((k) =>
+          cq(`[data-ex="${k}"]`).addEventListener("click", (ev) => {
+            const b = ev.target.closest("button");
+            if (!b || b.disabled) return;
+            if (b.dataset.r === "corr") {
+              CORR[k] = !CORR[k];
+              renderComp(k);
+            } else if (b.dataset.r === "reset") askReset(k);
+            else if (b.dataset.step) passo(k, b.dataset.step);
+          }),
+        );
+        document.addEventListener("input", (ev) => {
+          const el = ev.target;
+          if (!el.dataset || !el.dataset.p) return;
+          const k = el.dataset.p.slice(0, 2);
+          if (!editable(k)) return;
+          let v = oNum_(el.value.trim());
+          if (v != null) v = Math.max(-1e6, Math.min(1e6, Math.trunc(v)));
+          setP(el.dataset.p, v);
+          saveState();
+          exPts(k);
+          updPts();
+        });
+
+        /* ---------- questões teóricas (a alternativa 0 é a certa; a ordem é embaralhada por aluno) ---------- */
+        const Q = [
+          {
+            q: "Qual dos três algoritmos faz sempre n(n−1)/2 comparações, qualquer que seja a entrada?",
+            o: [
+              "Selection Sort",
+              "Bubble Sort com a flag houveTroca",
+              "Insertion Sort",
+              "Nenhum: os três dependem da entrada",
+            ],
+            a: 0,
+            w: "O laço interno do Selection sempre varre toda a parte não ordenada para achar o menor; ele não é adaptativo. Bubble (com a flag) e Insertion param antes em entradas favoráveis.",
+          },
+          {
+            q: "Com a flag houveTroca, qual é o melhor caso do Bubble Sort e quando ele ocorre?",
+            o: [
+              "Θ(n), quando o vetor já está ordenado",
+              "Θ(n²), em qualquer entrada",
+              "Θ(n log n), quando o vetor está quase ordenado",
+              "Θ(1), quando o vetor tem elementos repetidos",
+            ],
+            a: 0,
+            w: "A primeira passada faz n − 1 comparações e nenhuma troca; a flag detecta isso e o algoritmo termina.",
+          },
+          {
+            q: "No Insertion Sort em vetor, o número total de deslocamentos é igual…",
+            o: [
+              "ao número de inversões do vetor (pares fora de ordem)",
+              "a n − 1, em qualquer entrada",
+              "ao número de passadas do laço externo",
+              "a n(n−1)/2, em qualquer entrada",
+            ],
+            a: 0,
+            w: "Cada deslocamento desfaz exatamente uma inversão. Vetor ordenado: 0; vetor inverso: n(n−1)/2.",
+          },
+          {
+            q: "Qual dos três algoritmos, como vistos em aula, NÃO é estável?",
+            o: [
+              "Selection Sort",
+              "Bubble Sort",
+              "Insertion Sort",
+              "Todos são estáveis",
+            ],
+            a: 0,
+            w: "A troca à distância do Selection pode inverter elementos iguais: [2a, 2b, 1c] vira [1c, 2b, 2a]. Bubble e Insertion só movem um elemento sobre outro estritamente maior.",
+          },
+          {
+            q: "Qual algoritmo garante no máximo n − 1 trocas, o que é útil quando escrever na memória é caro?",
+            o: [
+              "Selection Sort",
+              "Bubble Sort",
+              "Insertion Sort",
+              "Os três, igualmente",
+            ],
+            a: 0,
+            w: "O Selection faz no máximo uma troca por passada. Bubble e Insertion fazem um movimento por inversão: até n(n−1)/2.",
+          },
+          {
+            q: "Ao implementar o Insertion Sort em uma lista duplamente encadeada, o que muda em relação ao vetor?",
+            o: [
+              "Inserir o nó na posição certa passa a ser O(1) (religar ponteiros), mas o pior caso continua Θ(n²) por causa das comparações",
+              "O algoritmo passa a ser O(n log n), porque não há deslocamentos",
+              "A busca da posição passa a poder ser binária",
+              "Nada: a lista exige os mesmos deslocamentos de dados",
+            ],
+            a: 0,
+            w: "O ponteiro anterior permite caminhar para trás e religar o nó sem deslocar dados, mas ainda é preciso comparar com os nós anteriores; sem acesso aleatório não há busca binária.",
+          },
+        ];
+        const qperm = (() => {
+          const r = oRng_(ST.qseed);
+          return Q.map((q) => {
+            const idx = q.o.map((_, i) => i);
+            for (let i = idx.length - 1; i > 0; i--) {
+              const j = Math.floor(r() * (i + 1));
+              [idx[i], idx[j]] = [idx[j], idx[i]];
+            }
+            return idx;
+          });
+        })();
+        function renderQuiz() {
+          cq("#quiz").innerHTML = Q.map(
+            (q, i) =>
+              `<div class="q" data-q="${i}"><span class="qn">QUESTÃO ${i + 1} · 2 PONTOS</span><h4>${q.q}</h4><div class="opts">${qperm[i].map((o, k) => `<button type="button" data-o="${o}">${String.fromCharCode(97 + k)}) ${q.o[o]}</button>`).join("")}</div><div class="why" hidden></div></div>`,
+          ).join("");
+          cqa("#quiz .q").forEach((card) => markQ(card, +card.dataset.q));
+          qScore();
+          if (typeof travaQuiz === "function") travaQuiz();
+        }
+        function markQ(card, i) {
+          const ans = ST.quiz["q" + i];
+          if (ans === undefined) return;
+          card.querySelectorAll(".opts button").forEach((x) => {
+            x.disabled = true;
+            const o = +x.dataset.o;
+            if (o === Q[i].a) x.classList.add("right");
+            else if (o === ans) x.classList.add("wrong");
+          });
+          const w = card.querySelector(".why");
+          w.hidden = false;
+          w.className = "why" + (ans === Q[i].a ? "" : " miss");
+          w.innerHTML = `<b>${ans === Q[i].a ? "Correto. +2 pontos." : "Não é essa."}</b> ${Q[i].w}`;
+        }
+        function qScore() {
+          const done = Q.filter(
+              (_, i) => ST.quiz["q" + i] !== undefined,
+            ).length,
+            right = Q.filter((q, i) => ST.quiz["q" + i] === q.a).length;
+          cq("#q-score").textContent = done
+            ? `${right} de ${done} corretas · ${Q.length - done} restantes`
+            : `0 de ${Q.length} respondidas`;
+          cq("#q-bar").style.width = (right / Q.length) * 100 + "%";
+        }
+        cq("#quiz").addEventListener("click", (ev) => {
+          const b = ev.target.closest(".opts button");
+          if (!b || b.disabled || !document.body.classList.contains("liberada"))
+            return;
+          if ((CONFIGURED && acabou()) || ST.enviado) return;
+          const card = b.closest(".q"),
+            i = +card.dataset.q;
+          if (ST.quiz["q" + i] !== undefined) return;
+          ST.quiz["q" + i] = +b.dataset.o;
+          saveState();
+          markQ(card, i);
+          qScore();
+          updPts();
+        });
+        function travaQuiz() {
+          if (ST.enviado)
+            cqa("#quiz .opts button").forEach((x) => {
+              x.disabled = true;
+            });
+        }
+
+        /* ---------- liberação, cronômetro e sincronização ---------- */
+        let wasOver = null;
+        function setOpen(open) {
+          if (!CONFIGURED && open && !AC.libAnt) {
+            ST.monitor = null;
+            ST.bloq = null;
+            saveState();
+            updSend();
+          }
+          AC.libAnt = open;
+          document.body.classList.toggle("liberada", open);
+          if (open && SRV.semente) {
+            if (ST.semente !== SRV.semente) {
+              ST.semente = SRV.semente;
+              Object.assign(ST, vazio(), { quiz: {} });
+              saveState();
+              renderQuiz();
+            }
+            if (!EXS || EXS.semente !== SRV.semente) {
+              EXS = oExercicios_(SRV.semente);
+              EXS.semente = SRV.semente;
+              GAB = oGabarito_(EXS);
+              if (CONFIGURED && acabou()) CORR.p1 = CORR.p2 = true;
+              ["p1", "p2"].forEach(renderComp);
+            }
+          }
+          if (!open && EXS) {
+            EXS = GAB = null;
+            ["p1", "p2"].forEach(renderComp);
+          }
+          refreshOver(false);
+          updPts();
+          acGate();
+        }
+        function refreshOver(force) {
+          const over = acabou();
+          if (!force && over === wasOver) return;
+          wasOver = over;
+          if (EXS) {
+            if (CONFIGURED && over) {
+              CORR.p1 = CORR.p2 = true;
+            }
+            ["p1", "p2"].forEach(renderComp);
+          }
+          updPts();
+          labLock();
+        }
+        function labLock() {
+          document.body.classList.toggle(
+            "prova",
+            CONFIGURED && competicaoAberta() && !PF.ok,
+          );
+        }
+        function clockTick() {
+          const c = cq("#clock");
+          if (SRV.status === "teste") {
+            c.className = "clock";
+            c.textContent = "modo de teste (sem servidor)";
+          } else if (SRV.status === "carregando") {
+            c.className = "clock";
+            c.textContent = "conectando…";
+          } else if (SRV.status === "aguardando") {
+            c.className = "clock";
+            c.textContent = "aguardando o início";
+          } else {
+            const rest = (SRV.fim - nowSrv()) / 1000;
+            if (rest > 0) {
+              c.className = "clock " + (rest < 120 ? "warn" : "on");
+              c.textContent = `⏱ ${mmss(rest)} restantes`;
+            } else {
+              c.className = "clock end";
+              c.textContent = "tempo encerrado";
+              if (SRV.status === "andamento") {
+                SRV.status = "encerrada";
+                syncServer();
+              }
+            }
+          }
+          refreshOver(false);
+          pfClock();
+          acGate();
+          labLock();
+          if (
+            CONFIGURED &&
+            fsEl() &&
+            !PF.telao &&
+            ST.monitor === chaveRodada() &&
+            !competicaoAberta() &&
+            SRV.status !== "carregando"
+          )
+            fsExit();
+        }
+        setInterval(clockTick, 1000);
+        let syncT = null;
+        function applyRodada(rod) {
+          rod = Number(rod);
+          if (!rod) return false;
+          if (ST.rodada == null) {
+            ST.rodada = rod;
+            saveState();
+            return false;
+          }
+          if (ST.rodada === rod) return false;
+          Object.assign(
+            ST,
+            {
+              rodada: rod,
+              semente: null,
+              quiz: {},
+              bloq: null,
+              monitor: null,
+              saida: null,
+              enviado: null,
+              sid: null,
+            },
+            vazio(),
+          );
+          saveState();
+          try {
+            sessionStorage.setItem("ordenacao-nova", String(rod));
+          } catch (_) {}
+          location.reload();
+          return true;
+        }
+        async function syncServer() {
+          clearTimeout(syncT);
+          if (!CONFIGURED) return;
+          try {
+            await devPronto;
+            const t0 = Date.now(),
+              r = await fetch(
+                `${SCRIPT_URL}?acao=ping&aluno=${encodeURIComponent(ST.aluno)}&dev=${encodeURIComponent(DEV)}&nome=${encodeURIComponent(who.value.trim())}&matricula=${encodeURIComponent(mat.value.trim())}`,
+              ),
+              j = await r.json();
+            if (j && j.ok) {
+              if (applyRodada(j.rodada)) return;
+              SRV.offset = j.agora - Math.round((t0 + Date.now()) / 2);
+              Object.assign(SRV, {
+                status: j.status,
+                inicio: j.inicio,
+                fim: j.fim,
+                semente: j.semente || null,
+              });
+              setOpen(j.status !== "aguardando");
+              clockTick();
+              acVolta();
+              if (j.bloqueado && !ST.bloq) {
+                ST.bloq = {
+                  motivos: [j.motivo || "infração registrada no servidor"],
+                  t: Date.now(),
+                  ack: true,
+                  ackAt: Date.now(),
+                };
+                saveState();
+                updSend();
+                acAviso();
+              } else if (
+                j.bloqueado === false &&
+                ST.bloq &&
+                ST.bloq.ack &&
+                t0 > ST.bloq.ackAt
+              ) {
+                ST.bloq = null;
+                saveState();
+                updSend();
+                acGate();
+                panel(
+                  `<span><b>O professor desbloqueou seu envio.</b> Você já pode enviar de novo.</span>${closeBtn}`,
+                  "ok",
+                );
+              }
+              if (ST.bloq && !ST.bloq.ack) acReport();
+              if (j.enviado && !ST.enviado) {
+                marcaEnviado({ srv: true });
+                panel(
+                  `<span><b>Já existe um envio deste aluno ou deste computador nesta competição.</b> O envio é único.</span>${closeBtn}`,
+                  "bad",
+                );
+              } else if (
+                j.enviado === false &&
+                ST.enviado &&
+                t0 > ST.enviado.at + 5000
+              ) {
+                ST.enviado = null;
+                ST.sid = null;
+                saveState();
+                updSend();
+                if (EXS) ["p1", "p2"].forEach(renderComp);
+                renderQuiz();
+                updPts();
+                panel(
+                  `<span><b>Seu envio não consta no servidor</b> (o professor o anulou ou ele não chegou). Você pode enviar uma vez.</span>${closeBtn}`,
+                  "ok",
+                );
+              }
+            }
+          } catch (_) {
+            if (SRV.status === "carregando")
+              cq("#clock").textContent = "sem conexão; tentando de novo";
+          }
+          syncT = setTimeout(
+            syncServer,
+            (SRV.status === "aguardando" || SRV.status === "carregando"
+              ? 8000
+              : SRV.status === "andamento"
+                ? 25000
+                : 60000) +
+              Math.random() * 3000,
+          );
+        }
+
+        /* ---------- progresso, pontos e envio ---------- */
+        const TOTAL_ITENS = NCAMPOS.p1 + NCAMPOS.p2 + ORD_QUIZ_N;
+        const itens = () =>
+          (EXS ? filled("p1") + filled("p2") : 0) + Object.keys(ST.quiz).length;
+        function updPts() {
+          const el = cq("#pts");
+          if (EXS && acabou()) {
+            const n = nota();
+            el.textContent = `${CONFIGURED ? "nota" : "nota (teste)"}: ${n.pontos} / ${n.max}`;
+          } else el.textContent = `${itens()} de ${TOTAL_ITENS} respostas`;
+        }
+        const who = cq("#who"),
+          mat = cq("#mat"),
+          sendp = cq("#sendp");
+        who.value = ST.nome || "";
+        mat.value = ST.mat || "";
+        who.addEventListener("input", () => {
+          ST.nome = who.value;
+          who.classList.remove("need");
+          saveState();
+        });
+        mat.addEventListener("input", () => {
+          ST.mat = mat.value;
+          mat.classList.remove("need");
+          saveState();
+        });
+        [who, mat].forEach((el) =>
+          el.addEventListener("change", () => {
+            if (ST.bloq && CONFIGURED) {
+              ST.bloq.ack = false;
+              saveState();
+              acReport();
+            }
+          }),
+        );
+        function panel(html, kind = "") {
+          sendp.hidden = false;
+          sendp.className = "send-panel" + (kind ? " " + kind : "");
+          sendp.innerHTML = html;
+        }
+        const closeBtn =
+          '<button class="btn" type="button" data-act="close">Fechar</button>';
+        cq("#send").addEventListener("click", () => {
+          const nome = who.value.trim();
+          if (!CONFIGURED) {
+            panel(
+              `<span><b>Modo de teste: o envio não está configurado.</b> Suas respostas ficam salvas neste navegador.</span>${closeBtn}`,
+              "bad",
+            );
+            return;
+          }
+          if (SRV.status === "aguardando" || SRV.status === "carregando") {
+            panel(
+              `<span><b>A competição ainda não começou.</b> Aguarde o professor liberar.</span>${closeBtn}`,
+              "bad",
+            );
+            return;
+          }
+          if (ST.bloq) {
+            acAviso();
+            return;
+          }
+          if (ST.enviado) {
+            panel(
+              `<span><b>Você já enviou suas respostas.</b> O envio é único por aluno e por computador.</span>${closeBtn}`,
+              "bad",
+            );
+            return;
+          }
+          if (nome.length < 3) {
+            who.classList.add("need");
+            who.focus();
+            panel(
+              `<span><b>Falta o seu nome.</b> Digite seu nome completo no campo acima antes de enviar.</span>${closeBtn}`,
+              "bad",
+            );
+            return;
+          }
+          if (mat.value.trim().length < 3) {
+            mat.classList.add("need");
+            mat.focus();
+            panel(
+              `<span><b>Falta a sua matrícula.</b> Ela identifica o seu envio único.</span>${closeBtn}`,
+              "bad",
+            );
+            return;
+          }
+          const late = acabou();
+          panel(
+            `<span>Enviar suas respostas (<b>${itens()} de ${TOTAL_ITENS}</b> preenchidas) em nome de <b>${esc(nome)}</b> (matrícula ${esc(mat.value.trim())})? <b>O envio é único:</b> depois de confirmar, você não poderá alterar as respostas nem enviar de novo.${late ? " <b>O tempo acabou:</b> o envio será gravado, mas não entra no ranking." : ""}</span><div class="row"><button class="btn primary" type="button" data-act="ok">Confirmar envio único</button>${closeBtn.replace("Fechar", "Cancelar")}</div>`,
+          );
+        });
+        sendp.addEventListener("click", (ev) => {
+          const b = ev.target.closest("[data-act]");
+          if (!b) return;
+          if (b.dataset.act === "close") {
+            sendp.hidden = true;
+            return;
+          }
+          if (b.dataset.act === "ok") doSend();
+        });
+        let enviando = false;
+        async function doSend() {
+          if (ST.bloq) {
+            acAviso();
+            return;
+          }
+          if (ST.enviado || enviando) return;
+          enviando = true;
+          cq("#send").disabled = true;
+          await devPronto;
+          if (!ST.sid) {
+            ST.sid = uuid();
+            saveState();
+          }
+          const body = JSON.stringify({
+            sid: ST.sid,
+            aluno: ST.aluno,
+            dev: DEV,
+            fp: IMPRESSAO,
+            nome: who.value.trim(),
+            matricula: mat.value.trim(),
+            turma: TURMA,
+            rodada: ST.rodada,
+            respostas: respostas(),
+          });
+          try {
+            await enviarCorpo(body);
+          } finally {
+            enviando = false;
+            updSend();
+          }
+        }
+        const PORQUE = {
+          aluno: "este navegador já enviou",
+          dispositivo: "este computador já enviou",
+          nome: "já existe um envio com este nome",
+          matricula: "já existe um envio com esta matrícula",
+        };
+        async function enviarCorpo(body) {
+          panel("<span>Enviando…</span>");
+          let res = null;
+          try {
+            const r = await fetch(SCRIPT_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=utf-8" },
+              body,
+            });
+            res = await r.json();
+          } catch (_) {
+            try {
+              await fetch(SCRIPT_URL, {
+                method: "POST",
+                mode: "no-cors",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body,
+              });
+              marcaEnviado({ incerto: true });
+              panel(
+                `<span><b>Envio feito, sem confirmação do servidor.</b> Se ele não tiver chegado, o botão de envio volta a funcionar em cerca de meio minuto.</span>${closeBtn}`,
+                "ok",
+              );
+            } catch (__) {
+              panel(
+                `<span><b>Não foi possível enviar.</b> Verifique a conexão e tente de novo. Suas respostas continuam salvas.</span>${closeBtn}`,
+                "bad",
+              );
+            }
+            return;
+          }
+          if (res && !res.ok && res.erro === "rodada") {
+            applyRodada(res.rodada);
+            return;
+          }
+          if (res && !res.ok && res.erro === "bloqueado") {
+            if (!ST.bloq)
+              ST.bloq = {
+                motivos: [res.motivo || "infração registrada no servidor"],
+                t: Date.now(),
+                ack: true,
+                ackAt: Date.now(),
+              };
+            saveState();
+            updSend();
+            acAviso();
+            return;
+          }
+          if (res && !res.ok && res.erro === "aguardando") {
+            panel(
+              `<span><b>A competição ainda não começou.</b></span>${closeBtn}`,
+              "bad",
+            );
+            return;
+          }
+          if (res && !res.ok && res.erro === "ja_enviou") {
+            marcaEnviado({ srv: true });
+            panel(
+              `<span><b>Envio recusado: ${esc(PORQUE[res.por] || "já existe um envio seu")}${res.quando ? ` (às ${hora(res.quando)})` : ""}.</b> Cada aluno pode enviar uma única vez. Se houve engano, fale com o professor.</span>${closeBtn}`,
+              "bad",
+            );
+            return;
+          }
+          if (res && !res.ok && res.erro === "matricula") {
+            mat.classList.add("need");
+            panel(
+              `<span><b>Falta a sua matrícula.</b> Ela identifica o seu envio único.</span>${closeBtn}`,
+              "bad",
+            );
+            return;
+          }
+          if (res && res.ok && res.duplicado) {
+            marcaEnviado({});
+            panel(
+              `<span><b>Este envio já tinha sido recebido.</b></span>${closeBtn}`,
+              "ok",
+            );
+            return;
+          }
+          if (res && res.ok)
+            marcaEnviado({ tempo: res.tempo, noPrazo: res.noPrazo });
+          if (res && res.ok)
+            panel(
+              `<span><b>Recebido aos ${mmss(res.tempo)} de prova.</b> ${res.noPrazo ? "Este é o seu envio único e vale para o ranking. A pontuação aparece quando o tempo acabar." : `Enviado depois do prazo: fica gravado, mas não entra no ranking.${res.pontos != null ? ` Pontuação deste envio: ${res.pontos} de ${res.max}.` : ""}`}</span>${closeBtn}`,
+              res.noPrazo ? "ok" : "bad",
+            );
+          else
+            panel(
+              `<span><b>O servidor recusou o envio:</b> ${esc((res && res.erro) || "erro desconhecido")}.</span>${closeBtn}`,
+              "bad",
+            );
+        }
+        try {
+          const nr = sessionStorage.getItem("ordenacao-nova");
+          if (nr) {
+            sessionStorage.removeItem("ordenacao-nova");
+            panel(
+              `<span><b>Nova competição.</b> O professor iniciou uma nova rodada: seu progresso foi zerado.</span>${closeBtn}`,
+              "ok",
+            );
+          }
+        } catch (_) {}
+
+        /* ================= Área do professor ================= */
+        const PF = {
+          key: "",
+          data: null,
+          timer: null,
+          seen: new Set(),
+          first: true,
+          telao: false,
+          prevRank: new Map(),
+          full: false,
+          ok: false,
+        };
+        try {
+          PF.key = sessionStorage.getItem("ordenacao-prof") || "";
+        } catch (_) {}
+        function pfMsg(t) {
+          cq("#pf-status").textContent = t;
+        }
+        async function pfLoad() {
+          clearTimeout(PF.timer);
+          if (!CONFIGURED || !PF.key) return;
+          try {
+            const t0 = Date.now(),
+              r = await fetch(
+                `${SCRIPT_URL}?acao=ranking&chave=${encodeURIComponent(PF.key)}&turma=${encodeURIComponent(TURMA)}`,
+              ),
+              j = await r.json();
+            if (!j.ok) {
+              pfMsg(
+                j.erro === "chave"
+                  ? "Chave incorreta."
+                  : "Erro: " + (j.erro || "desconhecido"),
+              );
+              cq("#g-pfmsg").textContent =
+                j.erro === "chave" ? "Chave incorreta." : "";
+              cq("#pf-panel").hidden = true;
+              PF.ok = false;
+              labLock();
+              return;
+            }
+            try {
+              sessionStorage.setItem("ordenacao-prof", PF.key);
+            } catch (_) {}
+            if (!PF.ok) {
+              PF.ok = true;
+              cq("#g-pfmsg").textContent = "";
+              acGate();
+              labLock();
+            }
+            SRV.offset = j.agora - Math.round((t0 + Date.now()) / 2);
+            PF.data = j;
+            cq("#pf-panel").hidden = false;
+            pfRender();
+            pfMsg(`atualizado às ${new Date().toLocaleTimeString("pt-BR")}`);
+          } catch (_) {
+            pfMsg(
+              "Não foi possível ler o servidor. Confira a URL do script e a conexão.",
+            );
+          }
+          if (cq("#pf-auto").checked || PF.telao)
+            PF.timer = setTimeout(pfLoad, 5000);
+        }
+        function stateLabel(s) {
+          return s === "andamento"
+            ? ["em andamento", "on"]
+            : s === "encerrada"
+              ? ["encerrada", "end"]
+              : ["aguardando início", ""];
+        }
+        function pfClock() {
+          const j = PF.data;
+          if (!j) return;
+          const st =
+            j.status === "andamento" && nowSrv() > j.fim
+              ? "encerrada"
+              : j.status;
+          const [lab, cls] = stateLabel(st),
+            txt =
+              st === "andamento"
+                ? mmss((j.fim - nowSrv()) / 1000)
+                : st === "encerrada"
+                  ? "00:00"
+                  : "--:--";
+          for (const [s, c] of [
+            ["#pf-state", "#pf-clock"],
+            ["#tl-state", "#tl-clock"],
+          ]) {
+            cq(s).textContent = lab;
+            cq(s).className = "state-chip " + cls;
+            cq(c).textContent = txt;
+          }
+          cq("#pf-start-g").hidden = st !== "aguardando";
+          cq("#pf-run-g").hidden = st === "aguardando";
+          cq("#pf-stop").hidden = st !== "andamento";
+          cq("#pf-plus").textContent =
+            st === "encerrada" ? "Reabrir +5 min" : "+5 min";
+        }
+        const byName = (a, b) =>
+          a.nome.localeCompare(b.nome, "pt-BR", { sensitivity: "base" });
+        function pfRender() {
+          const j = PF.data;
+          pfClock();
+          const rk = j.ranking || [],
+            full = PF.full;
+          cq("#pf-count").textContent =
+            `${rk.length} no ranking · ${j.total} envios`;
+          cq("#pf-full").textContent = full
+            ? "Mostrar só o pódio"
+            : "Mostrar pontuação de todos";
+          cq("#pf-full").setAttribute("aria-pressed", String(full));
+          const changed = (a) =>
+            PF.prevRank.size && PF.prevRank.get(a.chave) !== a.enviado;
+          if (!rk.length)
+            cq("#pf-rank").innerHTML =
+              '<p class="note">Nenhum envio válido ainda.</p>';
+          else if (full)
+            cq("#pf-rank").innerHTML =
+              `<div class="tblwrap"><table class="rk-table"><thead><tr><th>#</th><th>Aluno</th><th>Pontos</th><th>Tempo</th><th>Enviado às</th></tr></thead><tbody>${rk.map((a, i) => `<tr class="${changed(a) ? "flash" : ""}"><td><span class="medal ${i < 3 ? "g" + (i + 1) : ""}">${i + 1}</span></td><td>${esc(a.nome)}${a.matricula ? `<br><span class="note">${esc(a.matricula)}</span>` : ""}</td><td class="n"><b>${a.pontos}</b>/${a.max}</td><td class="n">${mmss(a.tempo)}</td><td class="n">${hora(a.enviado)}</td></tr>`).join("")}</tbody></table></div>`;
+          else {
+            const resto = rk.slice(3).sort(byName);
+            cq("#pf-rank").innerHTML = `<div class="podio">${rk
+              .slice(0, 3)
+              .map(
+                (a, i) =>
+                  `<div class="pd ${changed(a) ? "flash" : ""}"><span class="medal g${i + 1}">${i + 1}</span><span class="nm">${esc(a.nome)}</span><span class="n"><b>${a.pontos}</b>/${a.max}</span><span class="n tmx">${mmss(a.tempo)}</span></div>`,
+              )
+              .join(
+                "",
+              )}</div>${resto.length ? `<p class="note" style="margin-top:12px">Também enviaram (em ordem alfabética, sem pontuação):</p><div class="nomes">${resto.map((a) => `<span>${esc(a.nome)}</span>`).join("")}</div>` : ""}`;
+          }
+          const late = (j.foraDoPrazo || []).slice().sort(byName);
+          cq("#pf-late").innerHTML = late.length
+            ? `<p class="note" style="margin-top:10px"><b>Enviaram só depois do prazo (fora do ranking):</b> ${late.map((a) => (full ? `${esc(a.nome)} (${a.pontos}/${a.max})` : esc(a.nome))).join(", ")}</p>`
+            : "";
+          const bl = (j.bloqueados || []).slice().sort(byName);
+          PF.bloq = bl;
+          cq("#pf-bloq").innerHTML = bl.length
+            ? `<p class="note" style="margin-top:12px"><b style="color:var(--bad)">Bloqueados pelo modo prova (fora do ranking): ${bl.length}</b></p><ul class="feed">${bl.map((g, i) => `<li><span><b>${esc(g.nome || "(sem nome)")}</b>${g.matricula ? ` · ${esc(g.matricula)}` : ""}<br><span class="t">${hora(g.quando)} · ${esc(g.motivos.join("; "))}</span></span><button class="btn small" type="button" data-desb="${i}">Desbloquear</button></li>`).join("")}</ul>`
+            : "";
+          const sus = j.suspeitos || [];
+          cq("#pf-sus").innerHTML = sus.length
+            ? `<p class="note" style="margin-top:12px"><b style="color:#9A5B00">Possível mesmo computador (mesma impressão do navegador):</b></p><ul class="feed">${sus.map((g) => `<li><span>${g.map(esc).join(" · ")}</span></li>`).join("")}</ul><p class="note">Em laboratório com máquinas idênticas, a impressão pode coincidir sem fraude: confira antes de anular.</p>`
+            : "";
+          const feed = j.recentes || [];
+          PF.feed = feed;
+          cq("#pf-feed").innerHTML =
+            feed
+              .map(
+                (e, i) =>
+                  `<li class="${!PF.first && !PF.seen.has(e.sid) ? "new" : ""}"><span><span class="t">${hora(e.data)}</span> ${esc(e.nome)}${e.matricula ? ` <span class="t">${esc(e.matricula)}</span>` : ""}</span><span class="row" style="gap:6px">${full ? `<b>${e.pontos}/${e.max}</b><span class="t">${mmss(e.tempo)}</span>` : '<span class="t">enviou</span>'}${e.anulado ? '<span class="tag-late">anulado</span>' : e.bloq ? '<span class="tag-bl">bloqueado</span>' : `<span class="${e.noPrazo ? "tag-ok" : "tag-late"}">${e.noPrazo ? "no prazo" : "fora do prazo"}</span>`}${e.anulado ? "" : `<button class="btn small" type="button" data-anular="${i}" title="Anula este envio e permite que o aluno envie de novo">Anular</button>`}</span></li>`,
+              )
+              .join("") || "<li>Nenhum envio ainda.</li>";
+          const fresh = feed.filter((e) => !PF.seen.has(e.sid));
+          feed.forEach((e) => PF.seen.add(e.sid));
+          if (PF.telao) tlRender(PF.first ? [] : fresh);
+          PF.prevRank = new Map(rk.map((a) => [a.chave, a.enviado]));
+          PF.first = false;
+        }
+        cq("#pf-bloq").addEventListener("click", (ev) => {
+          const b = ev.target.closest("[data-desb]");
+          if (!b) return;
+          const g = PF.bloq[+b.dataset.desb];
+          pfConfirm(
+            `Desbloquear ${esc(g.nome || "este aluno")}? Ele volta ao ranking com o último envio válido e pode enviar de novo.`,
+            () =>
+              pfAction("desbloquear", {
+                aluno: g.aluno,
+                nome: g.nome,
+                matricula: g.matricula,
+                turma: TURMA,
+              }),
+          );
+        });
+        cq("#pf-feed").addEventListener("click", (ev) => {
+          const b = ev.target.closest("[data-anular]");
+          if (!b) return;
+          const e = PF.feed[+b.dataset.anular];
+          pfConfirm(
+            `Anular o envio de ${esc(e.nome)} (${hora(e.data)})? Ele sai do ranking e o aluno poderá enviar uma única vez de novo.`,
+            () => pfAction("anular", { sid: e.sid }),
+          );
+        });
+        cq("#pf-full").addEventListener("click", () => {
+          PF.full = !PF.full;
+          if (PF.data) {
+            const keep = PF.prevRank;
+            PF.prevRank = new Map();
+            pfRender();
+            PF.prevRank = keep;
+          }
+        });
+        cq("#pf-form").addEventListener("submit", (ev) => {
+          ev.preventDefault();
+          PF.key = cq("#pf-key").value.trim();
+          if (!PF.key) {
+            pfMsg("Digite a chave.");
+            return;
+          }
+          if (!CONFIGURED) {
+            pfMsg(
+              "Modo de teste (página sem servidor): competição liberada só nesta tela.",
+            );
+            setOpen(true);
+            return;
+          }
+          pfMsg("Conectando…");
+          PF.first = true;
+          PF.seen.clear();
+          PF.prevRank.clear();
+          pfLoad();
+        });
+        cq("#pf-refresh").addEventListener("click", pfLoad);
+        cq("#pf-auto").addEventListener("change", () => {
+          if (cq("#pf-auto").checked) pfLoad();
+          else clearTimeout(PF.timer);
+        });
+        async function pfAction(acao, extra = {}) {
+          pfMsg("Enviando comando…");
+          try {
+            const r = await fetch(SCRIPT_URL, {
+                method: "POST",
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body: JSON.stringify(
+                  Object.assign({ acao, chave: PF.key }, extra),
+                ),
+              }),
+              j = await r.json();
+            if (!j.ok) {
+              pfMsg(
+                j.erro === "chave"
+                  ? "Chave incorreta."
+                  : j.erro || "O servidor recusou o comando.",
+              );
+              return;
+            }
+            pfMsg(
+              {
+                iniciar:
+                  "Competição liberada! Os alunos veem as questões em até 10 segundos.",
+                tempo: "Tempo ajustado.",
+                encerrar:
+                  "Competição encerrada. Novos envios ficam fora do ranking.",
+                desbloquear:
+                  "Aluno desbloqueado. A página dele libera o envio na próxima sincronização.",
+                novaRodada:
+                  "Nova competição criada: ranking zerado e vetores novos. Libere quando quiser.",
+                anular:
+                  "Envio anulado. O aluno poderá enviar de novo em até meio minuto.",
+              }[acao],
+            );
+            if (acao === "novaRodada") {
+              PF.seen.clear();
+              PF.prevRank.clear();
+              PF.first = true;
+            }
+            pfLoad();
+            syncServer();
+          } catch (_) {
+            pfMsg("Não foi possível enviar o comando. Confira a conexão.");
+          }
+        }
+        cq("#pf-start").addEventListener("click", () => {
+          const m = parseInt(cq("#pf-min").value, 10);
+          if (!(m >= 1 && m <= 600)) {
+            pfMsg("Duração inválida (1 a 600 minutos).");
+            return;
+          }
+          pfAction("iniciar", { minutos: m });
+        });
+        cq("#pf-plus").addEventListener("click", () =>
+          pfAction("tempo", { minutos: 5 }),
+        );
+        cq("#pf-stop").addEventListener("click", () =>
+          pfConfirm(
+            "Encerrar a competição agora? Os envios seguintes serão gravados, mas não mudam o ranking.",
+            () => pfAction("encerrar"),
+          ),
+        );
+        cq("#pf-new").addEventListener("click", () =>
+          pfConfirm(
+            "Começar uma nova competição? O ranking é zerado, os vetores das questões mudam, as questões voltam a ficar trancadas e cada aluno recomeça do zero. Os envios atuais continuam guardados na planilha.",
+            () => pfAction("novaRodada"),
+          ),
+        );
+        function pfConfirm(text, fn) {
+          const c = cq("#pf-confirm");
+          c.hidden = false;
+          c.innerHTML = `<span>${text}</span><div class="row"><button class="btn primary" type="button" data-a="go">Confirmar</button><button class="btn" type="button" data-a="no">Cancelar</button></div>`;
+          c.onclick = (ev) => {
+            const b = ev.target.closest("[data-a]");
+            if (!b) return;
+            c.hidden = true;
+            if (b.dataset.a === "go") fn();
+          };
+        }
+
+        /* ---------- telão: pódio (ou ranking completo) para projetar ---------- */
+        function tlRender(fresh) {
+          const list = cq("#tl-list"),
+            rk = (PF.data && PF.data.ranking) || [],
+            full = PF.full;
+          const before = new Map(
+            [...list.children].map((li) => [
+              li.dataset.k,
+              li.getBoundingClientRect().top,
+            ]),
+          );
+          list.innerHTML =
+            rk
+              .slice(0, full ? 20 : 3)
+              .map(
+                (a, i) =>
+                  `<li data-k="${esc(a.chave)}"><span class="medal ${i < 3 ? "g" + (i + 1) : ""}">${i + 1}</span><span class="nm">${esc(a.nome)}</span><span class="sc">${a.pontos}/${a.max}</span><span class="tm">${mmss(a.tempo)}</span></li>`,
+              )
+              .join("") ||
+            '<li><span></span><span class="nm" style="font-weight:400;color:var(--muted)">Aguardando os primeiros envios…</span><span></span><span></span></li>';
+          const resto = full ? [] : rk.slice(3).sort(byName);
+          cq("#tl-nomes").innerHTML = resto.length
+            ? `<span class="lbl">Também já enviaram</span><div class="nomes">${resto.map((a) => `<span>${esc(a.nome)}</span>`).join("")}</div>`
+            : "";
+          if (!reduce)
+            [...list.children].forEach((li) => {
+              const old = before.get(li.dataset.k),
+                now = li.getBoundingClientRect().top;
+              if (old != null && Math.abs(old - now) > 2) {
+                li.animate(
+                  [
+                    { transform: `translateY(${old - now}px)` },
+                    { transform: "translateY(0)" },
+                  ],
+                  { duration: 900, easing: "cubic-bezier(.2,.8,.2,1)" },
+                );
+                if (old > now) {
+                  li.classList.add("up");
+                  setTimeout(() => li.classList.remove("up"), 2200);
+                }
+              } else if (old == null && before.size)
+                li.animate(
+                  [
+                    { opacity: 0, transform: "scale(.96)" },
+                    { opacity: 1, transform: "none" },
+                  ],
+                  { duration: 600 },
+                );
+            });
+          if (fresh && fresh.length)
+            cq("#tl-ticker").innerHTML = fresh
+              .map(
+                (e) =>
+                  `Novo envio: <b>${esc(e.nome)}</b>${full ? ` · ${e.pontos}/${e.max}` : ""}${e.noPrazo ? "" : " (fora do prazo)"}`,
+              )
+              .join(" &nbsp;·&nbsp; ");
+        }
+        function tlOpen() {
+          PF.telao = true;
+          const t = cq("#telao");
+          t.hidden = false;
+          try {
+            if (t.requestFullscreen) t.requestFullscreen().catch(() => {});
+          } catch (_) {}
+          tlRender([]);
+          pfClock();
+          pfLoad();
+        }
+        function tlClose() {
+          PF.telao = false;
+          cq("#telao").hidden = true;
+          try {
+            if (document.fullscreenElement) document.exitFullscreen();
+          } catch (_) {}
+        }
+        cq("#pf-telao").addEventListener("click", tlOpen);
+        cq("#tl-close").addEventListener("click", tlClose);
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape" && PF.telao) tlClose();
+        });
+
+        /* ================= Modo prova: tela cheia, detecção e bloqueio ================= */
+        const AC = {
+          saindo: false,
+          pend: [],
+          timer: null,
+          semFs: false,
+          libAnt: false,
+        };
+        const fsEl = () =>
+          document.fullscreenElement ||
+          document.webkitFullscreenElement ||
+          null;
+        const fsOk = () =>
+          !!(document.fullscreenEnabled || document.webkitFullscreenEnabled);
+        function fsEnter() {
+          const el = document.documentElement,
+            f = el.requestFullscreen || el.webkitRequestFullscreen;
+          if (!f) return Promise.reject(new Error("sem suporte"));
+          try {
+            const r = f.call(el);
+            return r && r.then
+              ? r
+              : new Promise((ok, no) =>
+                  setTimeout(
+                    () => (fsEl() ? ok() : no(new Error("recusado"))),
+                    400,
+                  ),
+                );
+          } catch (e) {
+            return Promise.reject(e);
+          }
+        }
+        function fsExit() {
+          try {
+            if (document.exitFullscreen)
+              document.exitFullscreen().catch(() => {});
+            else if (document.webkitExitFullscreen)
+              document.webkitExitFullscreen();
+          } catch (_) {}
+        }
+        const chaveRodada = () => (CONFIGURED ? ST.rodada : "teste");
+        const competicaoAberta = () =>
+          CONFIGURED
+            ? SRV.status === "andamento" && nowSrv() <= SRV.fim
+            : document.body.classList.contains("liberada");
+        const monitorando = () =>
+          !PF.ok &&
+          competicaoAberta() &&
+          ST.monitor != null &&
+          ST.monitor === chaveRodada();
+        const motivosTxt = () => (ST.bloq ? ST.bloq.motivos.join("; ") : "");
+        function updSend() {
+          const b = cq("#send");
+          b.disabled = !!ST.bloq || !!ST.enviado;
+          b.textContent = ST.bloq
+            ? "Envio bloqueado"
+            : ST.enviado
+              ? "Enviado ✓"
+              : "Enviar resultado";
+        }
+        function marcaEnviado(info) {
+          ST.enviado = Object.assign({ at: Date.now() }, info || {});
+          saveState();
+          updSend();
+          if (EXS) ["p1", "p2"].forEach(renderComp);
+          travaQuiz();
+          updPts();
+        }
+        function acAviso() {
+          panel(
+            `<span><b>Envio bloqueado.</b> Detectado: ${esc(motivosTxt())}. Seu envio não será aceito e seu resultado não aparecerá no ranking. Se foi um engano, fale com o professor: só ele pode desbloquear.</span>${closeBtn}`,
+            "bad",
+          );
+          acGate();
+        }
+        async function acReport() {
+          if (!CONFIGURED || !ST.bloq) return;
+          const body = JSON.stringify({
+            acao: "infracao",
+            aluno: ST.aluno,
+            dev: DEV,
+            nome: who.value.trim(),
+            matricula: mat.value.trim(),
+            turma: TURMA,
+            rodada: ST.rodada,
+            motivo: motivosTxt(),
+          });
+          try {
+            const r = await fetch(SCRIPT_URL, {
+                method: "POST",
+                keepalive: true,
+                headers: { "Content-Type": "text/plain;charset=utf-8" },
+                body,
+              }),
+              j = await r.json();
+            if (j && j.ok && ST.bloq) {
+              ST.bloq.ack = true;
+              ST.bloq.ackAt = Date.now();
+              saveState();
+            }
+          } catch (_) {
+            /* nova tentativa na próxima sincronização */
+          }
+        }
+        function acBloquear(motivo) {
+          if (!ST.bloq)
+            ST.bloq = { motivos: [], t: Date.now(), ack: false, ackAt: 0 };
+          motivo.split("; ").forEach((m) => {
+            if (m && !ST.bloq.motivos.includes(m) && ST.bloq.motivos.length < 8)
+              ST.bloq.motivos.push(m);
+          });
+          ST.bloq.ack = false;
+          saveState();
+          updSend();
+          acAviso();
+          acReport();
+        }
+        function acEvento(motivo) {
+          if (AC.saindo || !monitorando()) return;
+          AC.pend.push(motivo);
+          clearTimeout(AC.timer);
+          AC.timer = setTimeout(() => {
+            const m = [...new Set(AC.pend)].join("; ");
+            AC.pend = [];
+            acBloquear(m);
+          }, 700);
+        }
+        function acGate() {
+          const g = cq("#gate"),
+            aberta = competicaoAberta() && !PF.ok,
+            iniciou = ST.monitor != null && ST.monitor === chaveRodada();
+          const precisa =
+            aberta && (!iniciou || (fsOk() && !AC.semFs && !fsEl()));
+          g.hidden = !precisa;
+          document.body.classList.toggle("gate-on", precisa);
+          if (!precisa) return;
+          cq("#g-titulo").textContent = iniciou
+            ? "Volte para a tela cheia"
+            : "A competição começou";
+          cq("#g-dados").hidden = iniciou;
+          cq("#g-go").textContent = iniciou
+            ? "Voltar à tela cheia"
+            : fsOk()
+              ? "Entrar em tela cheia e começar"
+              : "Começar";
+          cq("#g-bloq").hidden = !ST.bloq;
+          cq("#g-bloq").innerHTML = ST.bloq
+            ? `<b>Seu envio está bloqueado.</b> Detectado: ${esc(motivosTxt())}. Fale com o professor.`
+            : "";
+          cq("#g-prof").hidden = !CONFIGURED;
+        }
+        cq("#g-go").addEventListener("click", () => {
+          const iniciou = ST.monitor != null && ST.monitor === chaveRodada();
+          if (!iniciou) {
+            const n = cq("#g-who").value.trim();
+            if (n.length < 3) {
+              cq("#g-who").classList.add("need");
+              cq("#g-who").focus();
+              cq("#g-msg").textContent =
+                "Digite seu nome completo para começar.";
+              return;
+            }
+            if (CONFIGURED && cq("#g-mat").value.trim().length < 3) {
+              cq("#g-mat").classList.add("need");
+              cq("#g-mat").focus();
+              cq("#g-msg").textContent = "Digite sua matrícula para começar.";
+              return;
+            }
+            who.value = ST.nome = n;
+            mat.value = ST.mat = cq("#g-mat").value.trim();
+            ST.monitor = chaveRodada();
+            saveState();
+          }
+          cq("#g-msg").textContent = "";
+          if (!fsOk()) {
+            AC.semFs = true;
+            acGate();
+            return;
+          }
+          fsEnter()
+            .then(() => {
+              acGate();
+              cq("#c1").scrollIntoView({ block: "start" });
+            })
+            .catch(() => {
+              AC.semFs = true;
+              acGate();
+              panel(
+                `<span>O navegador não permitiu a tela cheia. A prova continua, e trocar de aba, de janela ou colar texto ainda bloqueia o envio.</span>${closeBtn}`,
+              );
+            });
+        });
+        cq("#g-who").addEventListener("input", () =>
+          cq("#g-who").classList.remove("need"),
+        );
+        cq("#g-mat").addEventListener("input", () =>
+          cq("#g-mat").classList.remove("need"),
+        );
+        cq("#g-who").value = ST.nome || "";
+        cq("#g-mat").value = ST.mat || "";
+        cq("#g-pf").addEventListener("submit", (ev) => {
+          ev.preventDefault();
+          const k = cq("#g-key").value.trim();
+          if (!k) return;
+          cq("#pf-key").value = k;
+          PF.key = k;
+          PF.first = true;
+          PF.seen.clear();
+          PF.prevRank.clear();
+          cq("#g-pfmsg").textContent = "Conectando…";
+          pfLoad();
+        });
+        function acVolta() {
+          if (ST.saida == null) return;
+          const fora = (Date.now() - ST.saida) / 1000;
+          ST.saida = null;
+          saveState();
+          if (fora > 20 && monitorando())
+            acBloquear(`ficou ${Math.round(fora)} s fora da página da prova`);
+        }
+        document.addEventListener("visibilitychange", () => {
+          if (document.hidden)
+            acEvento("trocou de aba ou minimizou o navegador");
+        });
+        window.addEventListener("blur", () =>
+          acEvento("saiu da janela da prova (outra janela ou aplicativo)"),
+        );
+        const onFs = () => {
+          if (!fsEl()) acEvento("saiu da tela cheia");
+          acGate();
+        };
+        document.addEventListener("fullscreenchange", onFs);
+        document.addEventListener("webkitfullscreenchange", onFs);
+        document.addEventListener(
+          "keydown",
+          (e) => {
+            if (
+              e.key === "F5" ||
+              ((e.ctrlKey || e.metaKey) && (e.key === "r" || e.key === "R"))
+            ) {
+              AC.saindo = true;
+              setTimeout(() => {
+                AC.saindo = false;
+              }, 3000);
+              return;
+            }
+            if (
+              monitorando() &&
+              (e.ctrlKey || e.metaKey) &&
+              (e.key === "v" || e.key === "V")
+            ) {
+              e.preventDefault();
+              acEvento("tentou colar (Ctrl+V)");
+            }
+            if (monitorando() && e.shiftKey && e.key === "Insert") {
+              e.preventDefault();
+              acEvento("tentou colar (Ctrl+V)");
+            }
+          },
+          true,
+        );
+        document.addEventListener(
+          "paste",
+          (e) => {
+            if (monitorando()) {
+              e.preventDefault();
+              acEvento("tentou colar (Ctrl+V)");
+            }
+          },
+          true,
+        );
+        ["drop", "dragover"].forEach((t) =>
+          document.addEventListener(
+            t,
+            (e) => {
+              if (monitorando()) e.preventDefault();
+            },
+            true,
+          ),
+        );
+        const onSaida = () => {
+          if (monitorando()) {
+            ST.saida = Date.now();
+            saveState();
+          }
+          AC.saindo = true;
+        };
+        window.addEventListener("beforeunload", onSaida);
+        window.addEventListener("pagehide", onSaida);
+        window.addEventListener("pageshow", () => {
+          AC.saindo = false;
+        });
+
+        /* ================= Início ================= */
+        renderQuiz();
+        updPts();
+        updSend();
+        clockTick();
+        setOpen(false);
+        if (CONFIGURED) {
+          syncServer();
+          if (PF.key) {
+            cq("#pf-key").value = PF.key;
+            pfLoad();
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>
