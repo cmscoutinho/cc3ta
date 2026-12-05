@@ -1,0 +1,1726 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ordenação II · CESUPA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;700&family=Geist+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning tool for an algorithms course, precise and calm
+   IDEA a lab bench instrument: the array as a row of gauges, an orange pointer marks the comparison, a bench below to test your own code
+   PICTURE the bars moving (and the target line for searches), with the Java code and the trace table beside them
+   COLOUR aluminium ground, black ink, orange #ff4f00 for comparisons, one blue for key/found, ink for final positions
+   TYPE Geist 500/700 + Geist Mono for code
+   LAYOUT laptop: stage left, counters/variables/code right, exercises band below; phone: stacked in that order */
+:root{color-scheme:light dark;--bg:light-dark(#e9eaec,#141517);--panel:light-dark(#f8f8f9,#1c1e21);--ink:light-dark(#111214,#eef0f2);--muted:light-dark(#585d65,#a0a6ae);--line:light-dark(#c9ccd1,#30333a);--bar:light-dark(#6b7079,#8b929b);--out:light-dark(#cfd2d6,#33373d);--cmp:#ff4f00;--key:light-dark(#1f4fd8,#6c95ff);--low:light-dark(#a9bdf2,#2d4588);--codebg:light-dark(#f1f1f3,#17191b);--ok:light-dark(#0d7a45,#3ccf86);--bad:light-dark(#c8102e,#ff6b7d);--dur:400ms}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,36px);padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.wrap{max-width:1320px;margin:0 auto}
+.inst{background:var(--ink);color:var(--bg);padding-block:14px;padding-left:max(4vw,16px);padding-right:max(4vw,16px)}
+.inst .wrap{display:flex;flex-wrap:wrap;gap:8px 32px;justify-content:space-between;align-items:center}
+.inst b{font-size:22px;letter-spacing:-.01em;margin-right:12px}
+.inst span{font-size:14px;opacity:.85}
+.inst dl{display:flex;flex-wrap:wrap;gap:4px 24px;margin:0;font-size:14px}
+.inst dt{opacity:.7;display:inline}
+.inst dd{display:inline;margin:0 0 0 6px;font-weight:600}
+header.band{padding-bottom:10px}
+.top{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+h1{font-size:clamp(30px,4vw,44px);line-height:1.05;letter-spacing:-.02em;margin:0;font-weight:700;text-wrap:balance}
+.sub{margin:8px 0 0;color:var(--muted);max-width:62ch}
+.tabs{display:flex;flex-wrap:wrap;gap:10px}
+.tg{display:flex;align-items:center;gap:4px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:5px}
+.tg small{font-size:13px;color:var(--muted);padding:0 8px 0 6px}
+.tg button{border:0;background:none;color:var(--ink);font:500 15px Geist,sans-serif;padding:9px 13px;border-radius:8px;cursor:pointer;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.tg button:hover{background:color-mix(in srgb,var(--ink) 7%,transparent)}
+.tg button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.tg button i{font-style:normal;font-size:12px;font-weight:600;border-radius:10px;padding:0 6px;background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.tg button[aria-selected=true] i{background:var(--bg)}
+.tg button i:empty{display:none}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--cmp);outline-offset:2px}
+.work{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
+label{font-size:14px;color:var(--muted)}
+select,input[type=text],input[type=number]{font:16px Geist,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:44px}
+input[type=text]{width:13em;font-family:'Geist Mono',monospace;font-size:15px}
+input[type=number]{width:6.5em;font-variant-numeric:tabular-nums}
+.btn{font:500 15px Geist,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 14px;min-height:44px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.btn:hover{border-color:var(--muted)}
+.btn:active{transform:translateY(1px)}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn.go{background:var(--cmp);color:#fff;border-color:var(--cmp)}
+.btn.play{min-width:150px;justify-content:center}
+.btn svg{width:18px;height:18px;fill:currentColor}
+.btn.icon{padding:8px 11px}
+input[type=range]{appearance:none;-webkit-appearance:none;background:none;height:44px;cursor:pointer;width:130px}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-moz-range-track{height:4px;background:var(--line);border-radius:2px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--cmp);margin-top:-7px;border:2px solid var(--panel)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--cmp);border:2px solid var(--panel)}
+output{font-variant-numeric:tabular-nums;font-weight:500;white-space:nowrap}
+.note{font-size:14px;color:var(--muted)}
+.note.warn{color:var(--cmp)}
+.stage{position:relative;height:clamp(300px,44vh,420px);margin-top:14px;border-top:1px solid var(--line);overflow:hidden}
+.bar{position:absolute;left:0;top:0;border-radius:3px 3px 1px 1px;background:var(--bar);transition:transform var(--dur) cubic-bezier(.4,.1,.2,1),height var(--dur) ease,background-color 160ms}
+.bar span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted);padding-bottom:2px;white-space:nowrap}
+.bar.out{background:var(--out)}
+.bar.out span{opacity:.6}
+.bar.done{background:var(--ink)}
+.bar.done span{color:var(--ink)}
+.bar.low{background:var(--low)}
+.bar.key{background:var(--key)}
+.bar.key span{color:var(--key);font-weight:700}
+.bar.cmp{background:var(--cmp)}
+.bar.cmp span{color:var(--cmp);font-weight:700}
+.nolab .bar span{display:none}
+.ptr{position:absolute;left:0;top:0;font:600 13px 'Geist Mono',monospace;color:var(--cmp);white-space:nowrap;transition:transform var(--dur) cubic-bezier(.4,.1,.2,1),opacity 150ms}
+.ptr::before{content:'▲';display:block;text-align:center;font-size:8px;line-height:8px}
+.ptr.k2{color:var(--key)}
+.lane{position:absolute;left:0;right:0;border-top:1px dashed var(--line)}
+.lane b{position:absolute;left:0;font:500 13px Geist,sans-serif;color:var(--muted)}
+.alvo{position:absolute;left:0;right:0;z-index:2;border-top:2px dashed var(--key);transition:transform var(--dur) ease;pointer-events:none}
+.alvo b{position:absolute;right:0;top:-22px;font:600 13px Geist,sans-serif;color:var(--key);background:var(--panel);padding:0 4px;border-radius:4px}
+.tree{position:relative;height:230px;margin-top:10px;display:none}
+.tree svg{position:absolute;inset:0;width:100%;height:100%}
+.tree text{font:600 12px Geist,sans-serif;text-anchor:middle;dominant-baseline:central}
+#stk{margin:0;padding:6px 8px 6px 28px;background:var(--bg);border-radius:8px;font:13.5px/1.6 'Geist Mono',monospace}
+#stk li:first-child{font-weight:600;color:var(--key)}
+#stk li.more{list-style:none;margin-left:-20px;color:var(--muted)}
+.vars td mark.at{background:var(--key)}
+.gtab{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:6px}
+.gtab div{background:var(--panel);border-radius:6px;padding:6px 8px}
+.gtab small{display:block;font-size:12px;color:var(--muted)}
+.gtab b{font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.msgbox{display:flex;gap:12px;align-items:flex-start;margin-top:12px;padding:12px 14px;background:var(--bg);border-radius:10px;min-height:72px}
+.chip{flex:none;font:600 13px 'Geist Mono',monospace;background:var(--ink);color:var(--bg);border-radius:6px;padding:3px 8px;white-space:nowrap}
+.chip:empty{display:none}
+#msg{margin:0;font-size:17px;line-height:1.45}
+.transport{margin-top:12px;justify-content:space-between}
+.tl{display:flex;align-items:center;gap:10px;margin-top:4px}
+.tl input{flex:1;width:auto}
+.check{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);min-height:44px;cursor:pointer}
+.check input{width:18px;height:18px;accent-color:var(--cmp)}
+kbd{font:12px 'Geist Mono',monospace;border:1px solid var(--line);border-radius:4px;padding:1px 5px;background:var(--bg)}
+.side{display:grid;gap:16px}
+.nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nums div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.nums small{display:block;font-size:13px;color:var(--muted)}
+.nums strong{font-size:clamp(22px,2.4vw,30px);font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1.1}
+.vhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 12px;margin-bottom:6px}
+.vhead h2{font-size:20px;margin:0;letter-spacing:-.01em}
+.vhead span{font-size:13px;color:var(--muted)}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{font:500 13px Geist,sans-serif;color:var(--muted);text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+td{padding:6px 8px;border-bottom:1px solid var(--line)}
+.vars td,.vars tbody th{font-size:14px}
+.vars tbody th{font:600 14px 'Geist Mono',monospace;color:var(--ink);white-space:nowrap}
+.vars td{font-family:'Geist Mono',monospace;overflow-wrap:anywhere}
+.vars td.prev{color:var(--muted)}
+.vars tr.chg th,.vars tr.chg td{background:color-mix(in srgb,var(--cmp) 14%,transparent)}
+.vars tr.chg td:nth-child(2){color:var(--cmp);font-weight:600}
+.vars tr.off th,.vars tr.off td{color:var(--muted);opacity:.6}
+mark{background:var(--cmp);color:#fff;border-radius:3px;padding:0 3px}
+.vrow{margin-top:10px}
+.vrow small{display:block;font-size:13px;color:var(--muted);margin-bottom:2px}
+.vrow code{display:block;font:13.5px/1.6 'Geist Mono',monospace;background:var(--bg);border-radius:8px;padding:6px 8px;overflow-wrap:anywhere}
+.code{background:var(--codebg);border-radius:10px;overflow:hidden}
+.code header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;font:600 13px 'Geist Mono',monospace;color:var(--muted);border-bottom:1px solid var(--line)}
+pre{margin:0}
+.code pre{padding:8px 0;overflow-x:auto;font:13.5px/1.6 'Geist Mono',monospace}
+.code pre div{padding:0 12px 0 0;white-space:pre;border-left:3px solid transparent}
+.code pre div::before{content:attr(data-n);display:inline-block;width:2.6em;text-align:right;padding-right:1em;color:var(--muted);opacity:.6}
+.code pre div.on{background:color-mix(in srgb,var(--cmp) 16%,transparent);border-left-color:var(--cmp)}
+pre b{color:var(--key);font-weight:600}
+pre em{color:var(--muted);font-style:normal}
+.info h2{font-size:20px;margin:0;line-height:1.2;letter-spacing:-.01em}
+.info p{margin:6px 0 12px;font-size:15px;color:var(--muted)}
+.cx{display:grid;grid-template-columns:repeat(auto-fit,minmax(6.5em,1fr));gap:8px}
+.cx div{border-top:2px solid var(--line);padding-top:6px}
+.cx small{display:block;font-size:13px;color:var(--muted)}
+.cx strong{font-size:16px;white-space:nowrap}
+.cx .bad{border-top-color:var(--cmp)}
+.tip{margin-top:12px;font-size:15px;padding:10px 12px;border-radius:8px;background:color-mix(in srgb,var(--key) 10%,transparent)}
+.cmpband{background:var(--panel);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.cmpband h2,.exband h2{font-size:clamp(22px,2.6vw,30px);letter-spacing:-.02em;line-height:1.1;margin:0 0 4px}
+.cmpband p{margin:0 0 12px;color:var(--muted)}
+.scroll{overflow-x:auto}
+td.n,th.n{text-align:right;white-space:nowrap}
+.meter{display:flex;align-items:center;gap:10px}
+.meter i{display:block;height:14px;background:var(--bar);border-radius:2px;min-width:2px}
+.meter span{white-space:nowrap;font-weight:500}
+tr.cur td{background:color-mix(in srgb,var(--cmp) 8%,transparent)}
+tr.cur .meter i{background:var(--cmp)}
+.exband p.lead{margin:0 0 18px;color:var(--muted);max-width:75ch}
+.exs{display:grid;gap:20px}
+.ex{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.exh{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:8px 16px}
+.exh h3{margin:0;font-size:21px;letter-spacing:-.01em;line-height:1.2}
+.exn{display:block;font-size:13px;color:var(--muted);margin-bottom:2px}
+.st{font:600 13px Geist,sans-serif;border-radius:20px;padding:4px 10px;background:var(--bg);color:var(--muted);white-space:nowrap}
+.st.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.st.part{background:color-mix(in srgb,var(--cmp) 14%,transparent);color:var(--cmp)}
+.st.bad{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.ex>p{margin:8px 0 12px;max-width:80ch}
+.ex code,.lead code{font:14px 'Geist Mono',monospace;background:var(--bg);padding:1px 5px;border-radius:4px}
+.api{margin:0 0 12px}
+.api summary{cursor:pointer;font-size:14px;color:var(--muted);min-height:32px}
+.api pre,.sol pre{font:13.5px/1.55 'Geist Mono',monospace;background:var(--codebg);border-radius:8px;padding:10px 12px;overflow-x:auto;margin-top:6px}
+.exgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:16px;align-items:start}
+.ed{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--codebg)}
+.edtop{padding:6px 10px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);overflow-x:auto;white-space:nowrap}
+.edtop code{background:none!important;padding:0!important;font-size:13px!important}
+.edbody{display:grid;grid-template-columns:auto minmax(0,1fr);overflow-x:auto}
+.gut{font:14px/1.6 'Geist Mono',monospace;color:var(--muted);text-align:right;padding:10px 8px 10px 10px;user-select:none;border-right:1px solid var(--line);opacity:.8}
+.gut span{display:block;padding:0 4px;border-radius:3px}
+.gut span.err{background:var(--bad);color:#fff}
+.gut span.cur{background:var(--cmp);color:#fff}
+.ed textarea{font:14px/1.6 'Geist Mono',monospace;color:var(--ink);background:transparent;border:0;resize:none;padding:10px 12px;white-space:pre;overflow-x:auto;overflow-y:hidden;min-height:14em;tab-size:4;width:100%;outline-offset:-3px}
+.edcol .row{margin-top:10px}
+.sol{margin-top:10px}
+.sol summary{cursor:pointer;font-size:14px;color:var(--muted);min-height:32px}
+.rescol{background:var(--bg);border-radius:10px;padding:14px;min-height:120px}
+.rescol .empty{margin:0;color:var(--muted);font-size:15px}
+.verdict{font-size:18px;font-weight:700;line-height:1.3;margin-bottom:8px}
+.verdict.ok{color:var(--ok)}
+.verdict.part{color:var(--cmp)}
+.verdict.bad{color:var(--bad)}
+.errmsg{font:14px/1.5 'Geist Mono',monospace;background:color-mix(in srgb,var(--bad) 10%,transparent);border-radius:8px;padding:8px 10px;margin:6px 0;overflow-wrap:anywhere}
+.errmsg button{font:inherit;background:none;border:0;color:var(--bad);text-decoration:underline;cursor:pointer;padding:0}
+.tests{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.tests li{font-size:14px;border-radius:6px;padding:5px 8px;background:var(--panel)}
+.tests .mk{display:inline-block;font-weight:700;font-size:12px;width:52px}
+.tests li.ok .mk{color:var(--ok)}
+.tests li.bad .mk{color:var(--bad)}
+.tests li.na .mk{color:var(--muted)}
+.tests dl{margin:6px 0 2px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font:13px/1.5 'Geist Mono',monospace}
+.tests dt{color:var(--muted)}
+.tests dd{margin:0;overflow-wrap:anywhere}
+.rescol h4{margin:14px 0 6px;font-size:15px}
+.rescol details summary{cursor:pointer;font-size:14px;color:var(--muted);margin-top:10px}
+.rescol details pre{font:13px/1.5 'Geist Mono',monospace;background:var(--panel);padding:8px;border-radius:6px;max-height:180px;overflow:auto}
+.mesa:empty{display:none}
+.mesa{margin-top:16px;border-top:1px solid var(--line);padding-top:14px}
+.mesa h4{margin:0 0 4px;font-size:17px}
+.mesa p{margin:0 0 8px;font-size:14px;color:var(--muted)}
+.mesaT{max-height:440px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.mesaT table{font:13px 'Geist Mono',monospace}
+.mesaT th{position:sticky;top:0;background:var(--panel);font:600 13px 'Geist Mono',monospace;color:var(--ink);white-space:nowrap}
+.mesaT td{white-space:nowrap;padding:4px 8px}
+.mesaT td.c{color:var(--cmp);font-weight:600}
+.mesaT td.nt{color:var(--muted);font-family:Geist,sans-serif}
+.mesaT tr{cursor:pointer}
+.mesaT tr:hover td{background:color-mix(in srgb,var(--key) 8%,transparent)}
+.quiz{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.quiz h3{margin:0 0 8px;font-size:21px}
+.q{padding:10px 0;border-top:1px solid var(--line)}
+.q p{margin:0 0 8px}
+.qfb{font-size:15px}
+.qfb.ok{color:var(--ok)}
+.qfb.bad{color:var(--bad)}
+.qfb button{font:inherit;background:none;border:0;color:var(--key);text-decoration:underline;cursor:pointer;padding:0;margin-left:6px}
+footer{color:var(--muted);font-size:14px}
+@media(max-width:980px){.work,.exgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.stage{height:300px}.btn.play{min-width:0;flex:1}.transport .speed{width:100%}input[type=text]{width:100%}.custom{width:100%}.custom input{flex:1}table{font-size:13px}.nums strong{font-size:22px}.tg{width:100%;flex-wrap:wrap}}
+@media(prefers-reduced-motion:reduce){.bar,.ptr,.alvo{transition:none}}
+</style>
+</head>
+<body>
+<div class="inst"><div class="wrap">
+  <div><b>CESUPA</b><span>Centro Universitário do Estado do Pará · Bacharelado em Ciência da Computação</span></div>
+  <dl><div><dt>Disciplina</dt><dd>Estrutura de Dados</dd></div><div><dt>Professor</dt><dd>Claudio Coutinho</dd></div><div><dt>Turma</dt><dd>CC3TA</dd></div></dl>
+</div></div>
+
+<header class="band"><div class="wrap top">
+  <div>
+    <h1>Ordenação II passo a passo</h1>
+    <p class="sub">Aula 06 (Algoritmos de Ordenação II): Merge, Quick, Shell e Heap Sort com o código Java dos slides, teste de mesa, pilha de chamadas e exercícios corrigidos automaticamente.</p>
+  </div>
+  <nav class="tabs" role="tablist" id="tabs" aria-label="Métodos">
+    <div class="tg"><small>Divisão e conquista</small><button role="tab" data-t="merge">Merge<i></i></button><button role="tab" data-t="quick">Quick<i></i></button></div>
+    <div class="tg"><small>In-place</small><button role="tab" data-t="shell">Shell<i></i></button><button role="tab" data-t="heap">Heap<i></i></button></div>
+  </nav>
+</div></header>
+
+<main>
+<div class="band" style="padding-top:6px"><div class="wrap work">
+  <section class="panel" aria-label="Animação">
+    <div class="row">
+      <label for="n">Tamanho</label>
+      <input type="range" id="n" min="4" max="30" value="12"><output id="nOut">12</output>
+      <label for="kind">Vetor</label>
+      <select id="kind">
+        <option value="slide">Exemplo do slide</option>
+        <option value="rand">Aleatório</option>
+        <option value="nearly">Quase ordenado</option>
+        <option value="rev">Inverso</option>
+        <option value="sorted">Já ordenado</option>
+        <option value="dups">Muitos repetidos</option>
+      </select>
+      <button class="btn main" id="gen"><svg viewBox="0 0 24 24"><path d="M17.6 6.4A8 8 0 1 0 20 12h-2a6 6 0 1 1-1.8-4.2L13 11h7V4z"/></svg>Gerar vetor</button>
+    </div>
+    <div class="row" id="optRow" style="margin-top:8px">
+      <span id="pivWrap" class="row" style="gap:10px"><label for="piv">Pivô</label>
+        <select id="piv"><option value="last">Último (Lomuto, aula)</option><option value="mid">Central</option><option value="med3">Mediana de três</option><option value="rand">Aleatório</option></select></span>
+      <span id="gapWrap" class="row" style="gap:10px"><label for="gap">Gaps</label>
+        <select id="gap"><option value="knuth">Knuth 1, 4, 13… (aula)</option><option value="shell">Shell n/2, n/4…</option><option value="ciura">Ciura 1, 4, 10, 23…</option></select></span>
+      <span class="note" id="optNote"></span>
+    </div>
+    <div class="row custom" style="margin-top:8px">
+      <label for="own">Ou digite</label>
+      <input type="text" id="own" placeholder="5, 3, 4, 1, 2" autocomplete="off">
+      <button class="btn" id="useOwn">Usar</button>
+      <span class="note warn" id="err" role="status"></span>
+    </div>
+    <div class="stage" id="stage"></div>
+    <div class="tree" id="tree"><svg id="treeSvg" aria-label="Heap desenhado como árvore"></svg></div>
+    <div class="legend" id="legend"></div>
+    <div class="msgbox"><span class="chip" id="chip"></span><p id="msg" aria-live="polite"></p></div>
+    <div class="row transport">
+      <div class="row" style="gap:6px">
+        <button class="btn icon" id="bReset" title="Reiniciar (R)" aria-label="Reiniciar"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button class="btn icon" id="bPrev" title="Passo anterior (←)" aria-label="Passo anterior"><svg viewBox="0 0 24 24"><path d="M16 5v14L5 12z"/></svg></button>
+        <button class="btn go play" id="bPlay" title="Reproduzir / pausar (espaço)"><svg viewBox="0 0 24 24" id="playIco"><path d="M7 4v16l13-8z"/></svg><span id="playTxt">Reproduzir</span></button>
+        <button class="btn icon" id="bNext" title="Próximo passo (→)" aria-label="Próximo passo"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+        <button class="btn icon" id="bEnd" title="Ir ao fim" aria-label="Ir ao fim"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+      </div>
+      <div class="row speed" style="gap:8px">
+        <label for="spd">Velocidade</label>
+        <input type="range" id="spd" min="0" max="7" value="3"><output id="spdOut">1×</output>
+      </div>
+    </div>
+    <div class="row" style="justify-content:space-between">
+      <label class="check"><input type="checkbox" id="marks" checked> Pausar ao fim de cada passada</label>
+      <span class="note"><kbd>espaço</kbd> play/pausa · <kbd>←</kbd> <kbd>→</kbd> passos · <kbd>N</kbd> novo vetor</span>
+    </div>
+    <div class="tl"><label for="tl">Passo</label><input type="range" id="tl" min="0" max="0" value="0" style="height:36px"></div>
+  </section>
+
+  <aside class="side">
+    <div class="panel nums">
+      <div><small>Comparações</small><strong id="cCmp">0</strong></div>
+      <div><small id="movLbl">Trocas</small><strong id="cMov">0</strong></div>
+      <div><small>Passo</small><strong id="cStep">0</strong></div>
+    </div>
+    <div class="panel vars">
+      <div class="vhead"><h2>Teste de mesa</h2><span>em laranja, o que mudou neste passo</span></div>
+      <table><thead><tr><th>Variável</th><th>Agora</th><th>Passo anterior</th></tr></thead><tbody id="varBody"></tbody></table>
+      <div class="vrow"><small id="vLbl">v (conteúdo real na memória)</small><code id="vArr"></code></div>
+      <div class="vrow"><small>Pilha de chamadas (topo primeiro)</small><ol id="stk"></ol></div>
+    </div>
+    <div class="code"><header><span id="file"></span><span>linha atual em laranja</span></header><pre id="code"></pre></div>
+    <div class="panel info" id="info"></div>
+  </aside>
+</div></div>
+
+<section class="band cmpband"><div class="wrap">
+  <h2 id="cmpTitle"></h2>
+  <p id="cmpSub"></p>
+  <div class="scroll"><table><thead id="cmpHead"></thead><tbody id="cmpBody"></tbody></table></div>
+</div></section>
+
+<section class="band exband"><div class="wrap">
+  <h2 id="exTitle">Exercícios</h2>
+  <p class="lead">Escreva em Java, como no seu projeto, e clique em <b>Corrigir</b>: o código roda aqui mesmo contra o exemplo do slide, casos de borda e 30 entradas aleatórias. <b>Teste de mesa</b> executa seu código linha a linha com o exemplo do slide e mostra o valor de cada variável. O código fica salvo neste navegador.</p>
+  <div id="exArea"></div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">CESUPA · Estrutura de Dados · Prof. Claudio Coutinho. Código Java, exemplos e exercícios da aula 06 (Algoritmos de Ordenação II). O corretor executa um subconjunto de Java (métodos static, int, double, boolean, vetores, No e ListaDupla).</div></footer>
+
+<script>
+/* ===== Interpretador de um subconjunto de Java (métodos static, int/double/boolean, vetores, No/ListaDupla) ===== */
+const JM=(()=>{
+const PRIM=new Set(['int','double','boolean','char','long','float','short','byte','void','String','var']);
+const NUM=new Set(['int','double','char','long','float','short','byte']);
+const KW=new Set(['if','else','for','while','do','return','break','continue','new','true','false','null','class','switch','case','default','throw','try','catch','import','package','this','interface','enum','instanceof']);
+const MODS=new Set(['public','private','protected','static','final','abstract','synchronized']);
+const CLS={No:{dado:'int',anterior:'No',proximo:'No'},ListaDupla:{inicio:'No',fim:'No',tamanho:'int'}};
+const ALIAS={No:{ant:'anterior',prox:'proximo',valor:'dado',info:'dado'},ListaDupla:{cabeca:'inicio',primeiro:'inicio',ultimo:'fim',tam:'tamanho'}};
+class JErr extends Error{constructor(kind,msg,line){super(msg);this.kind=kind;this.line=line}}
+const cErr=(m,l)=>new JErr('compile',m,l);
+const rErr=(n,m,l)=>{const e=new JErr('runtime',n+(m?': '+m:''),l);e.exc=n;return e};
+let OID=1;
+class JArr{constructor(t,a){this.t=t;this.a=a;this.id=OID++}}
+class JObj{constructor(c){this.c=c;this.f={};this.id=OID++;for(const k in CLS[c])this.f[k]=CLS[c][k]==='int'?0:null}}
+const isNum=t=>NUM.has(t);
+const integral=t=>t==='int'||t==='long'||t==='short'||t==='byte'||t==='char';
+const dflt=t=>t==='boolean'?false:(isNum(t)?0:null);
+function coerce(v,t){if(typeof v!=='number')return v;if(t==='int'||t==='short'||t==='byte'||t==='char')return Math.trunc(v)|0;if(t==='long')return Math.trunc(v);return v}
+function numT(a,b){if(a==='double'||a==='float'||b==='double'||b==='float')return 'double';if(a==='long'||b==='long')return 'long';return 'int'}
+
+function tokenize(src){
+  const T=[];let i=0,line=1;const n=src.length;
+  const ops=['>>>=','<<=','>>=','>>>','...','==','!=','<=','>=','&&','||','++','--','+=','-=','*=','/=','%=','&=','|=','^=','->','::','<<','>>'];
+  while(i<n){
+    const c=src[i];
+    if(c==='\n'){line++;i++;continue}
+    if(/\s/.test(c)){i++;continue}
+    if(c==='/'&&src[i+1]==='/'){while(i<n&&src[i]!=='\n')i++;continue}
+    if(c==='/'&&src[i+1]==='*'){i+=2;while(i<n&&!(src[i]==='*'&&src[i+1]==='/')){if(src[i]==='\n')line++;i++}i+=2;continue}
+    if(/[0-9]/.test(c)||(c==='.'&&/[0-9]/.test(src[i+1]||''))){
+      const m=/^(\d*\.\d+(?:[eE][+-]?\d+)?|\d+\.(?!\.)|\d+(?:[eE][+-]?\d+)?)([fFdDlL]?)/.exec(src.slice(i));
+      i+=m[0].length;const suf=m[2].toLowerCase();
+      const isD=/[.eE]/.test(m[1])||suf==='d'||suf==='f';
+      T.push({k:'num',v:parseFloat(m[1]),t:isD?'double':(suf==='l'?'long':'int'),line});continue}
+    if(/[A-Za-z_$À-ÿ]/.test(c)){let j=i;while(j<n&&/[\w$À-ÿ]/.test(src[j]))j++;const w=src.slice(i,j);i=j;T.push({k:KW.has(w)?'kw':'id',v:w,line});continue}
+    if(c==='"'){let j=i+1,s='';while(j<n&&src[j]!=='"'){if(src[j]==='\n')throw cErr('texto (String) sem as aspas de fechamento',line);if(src[j]==='\\'){const e=src[j+1];s+=e==='n'?'\n':e==='t'?'\t':e;j+=2}else s+=src[j++]}if(j>=n)throw cErr('texto (String) sem as aspas de fechamento',line);i=j+1;T.push({k:'str',v:s,line});continue}
+    if(c==="'"){let j=i+1,ch;if(src[j]==='\\'){const e=src[j+1];ch=e==='n'?'\n':e==='t'?'\t':e;j+=2}else{ch=src[j];j++}if(src[j]!=="'")throw cErr('caractere (char) inválido',line);i=j+1;T.push({k:'num',v:ch.charCodeAt(0),t:'char',line});continue}
+    const op=ops.find(o=>src.startsWith(o,i));
+    if(op){T.push({k:'op',v:op,line});i+=op.length;continue}
+    if('{}()[];,.<>=+-*/%!?:&|^~@'.includes(c)){T.push({k:'op',v:c,line});i++;continue}
+    throw cErr(`símbolo inesperado '${c}'`,line);
+  }
+  T.push({k:'eof',v:'fim do código',line});
+  return T;
+}
+
+function parse(src){
+  const T=tokenize(src);let p=0;
+  const pk=(o=0)=>T[Math.min(p+o,T.length-1)];
+  const is=(v,o=0)=>{const t=pk(o);return t.k!=='str'&&t.k!=='num'&&t.k!=='eof'&&t.v===v};
+  const nx=()=>T[p++];
+  const acc=v=>{if(is(v)){p++;return true}return false};
+  const exp=(v,hint)=>{if(!is(v)){const t=pk();const l=(v===';'||v===')')&&p>0?T[p-1].line:t.line;throw cErr(`esperava '${v}' mas encontrou '${t.v}'${hint?' '+hint:''}`,l)}return nx()};
+  const ident=()=>{const t=pk();if(t.k!=='id')throw cErr(`esperava um nome mas encontrou '${t.v}'`,t.line);p++;return t.v};
+  const methods={},fields=[];
+  function skipBal(o,c){let d=0;do{const t=nx();if(t.k==='eof')throw cErr(`faltou '${c}'`,t.line);if(t.v===o&&t.k==='op')d++;else if(t.v===c&&t.k==='op')d--}while(d>0)}
+  function skipMods(){for(;;){const t=pk();if(t.k==='id'&&MODS.has(t.v)){p++;continue}if(is('@')){p++;ident();if(is('('))skipBal('(',')');continue}break}}
+  function parseType(){const t=pk();if(t.k!=='id')throw cErr(`esperava um tipo mas encontrou '${t.v}'`,t.line);p++;let s=t.v;if(is('<'))skipBal('<','>');while(is('[')&&is(']',1)){p+=2;s+='[]'}return s}
+  function member(){
+    skipMods();
+    if(acc(';'))return;
+    if(is('class')||is('interface')||is('enum')){p++;const name=ident();while(!is('{')){if(pk().k==='eof')throw cErr("faltou '{' da classe",pk().line);p++}
+      if(CLS[name]){skipBal('{','}');return}
+      p++;while(!is('}')){if(pk().k==='eof')throw cErr(`faltou '}' para fechar a classe ${name}`,pk().line);member()}p++;return}
+    if(is('{')){skipBal('{','}');return}
+    const line=pk().line;
+    if(pk().k==='id'&&is('(',1)){ident();skipBal('(',')');if(is('{'))skipBal('{','}');return}
+    const rt=parseType();const name=ident();
+    if(is('(')){
+      p++;const params=[];
+      if(!is(')')){do{acc('final');const t=parseType();const nm=ident();let tt=t;while(is('[')&&is(']',1)){p+=2;tt+='[]'}params.push({t:tt,n:nm})}while(acc(','))}
+      exp(')');
+      if(acc('throws')){do ident();while(acc(','))}
+      if(acc(';'))return;
+      const body=block();
+      (methods[name]=methods[name]||[]).push({name,rt,params,body,line});
+      return;
+    }
+    let n=name;for(;;){let tt=rt;while(is('[')&&is(']',1)){p+=2;tt+='[]'}let init=null;if(acc('='))init=is('{')?arrInit():expr();fields.push({n,t:tt,init,line});if(acc(','))n=ident();else break}
+    exp(';');
+  }
+  function block(){const line=exp('{').line;const body=[];while(!is('}')){if(pk().k==='eof')throw cErr("faltou '}' para fechar um bloco aberto aqui",line);body.push(stmt())}p++;return {k:'block',body,line}}
+  function looksDecl(){let i=p;if(T[i].v==='final')i++;const t=T[i];if(t.k!=='id')return false;
+    if(PRIM.has(t.v))return T[i+1].k==='id'||(T[i+1].v==='['&&T[i+2].v===']');
+    let j=i+1;if(T[j].v==='<'){let d=0;do{if(T[j].v==='<')d++;else if(T[j].v==='>')d--;else if(T[j].v==='>>')d-=2;j++}while(d>0&&T[j].k!=='eof')}
+    while(T[j].v==='['&&T[j+1].v===']')j+=2;return T[j].k==='id'}
+  function localDecl(){acc('final');const line=pk().line;const t=parseType();const ds=[];do{const n=ident();let tt=t;while(is('[')&&is(']',1)){p+=2;tt+='[]'}let init=null;if(acc('='))init=is('{')?arrInit():expr();ds.push({n,t:tt,init})}while(acc(','));return {k:'decl',ds,line}}
+  function arrInit(){const line=exp('{').line;const items=[];if(!is('}')){do{if(is('}'))break;items.push(is('{')?arrInit():expr())}while(acc(','))}exp('}');return {k:'arrlit',items,line}}
+  function stmt(){
+    const t=pk(),line=t.line;
+    if(is('{'))return block();
+    if(acc(';'))return {k:'empty',line};
+    if(acc('if')){exp('(');const c=expr();exp(')');const a=stmt();let b=null;if(acc('else'))b=stmt();return {k:'if',c,a,b,line}}
+    if(acc('while')){exp('(');const c=expr();exp(')');return {k:'while',c,body:stmt(),line}}
+    if(acc('do')){const body=stmt();exp('while');exp('(');const c=expr();exp(')');exp(';');return {k:'do',c,body,line}}
+    if(acc('for')){exp('(');
+      if(looksDecl()){const save=p;acc('final');const ty=parseType();const n=ident();if(acc(':')){const it=expr();exp(')');return {k:'foreach',t:ty,n,it,body:stmt(),line}}p=save}
+      let init=[];if(!is(';')){if(looksDecl())init=[localDecl()];else{do init.push({k:'expr',e:expr(),line});while(acc(','))}}
+      exp(';');const c=is(';')?null:expr();exp(';');const upd=[];if(!is(')')){do upd.push(expr());while(acc(','))}exp(')');
+      return {k:'for',init,c,upd,body:stmt(),line}}
+    if(acc('return')){const e=is(';')?null:expr();exp(';');return {k:'ret',e,line}}
+    if(acc('break')){exp(';');return {k:'brk',line}}
+    if(acc('continue')){exp(';');return {k:'cont',line}}
+    if(acc('throw')){const e=expr();exp(';');return {k:'throw',e,line}}
+    if(is('switch')||is('try'))throw cErr(`'${t.v}' não é aceito por este corretor; use if/else`,line);
+    if(is('else'))throw cErr("'else' sem 'if' correspondente (confira as chaves)",line);
+    if(looksDecl()){const d=localDecl();exp(';');return d}
+    const e=expr();exp(';');return {k:'expr',e,line};
+  }
+  const ASG=new Set(['=','+=','-=','*=','/=','%=','&=','|=','^=']);
+  function expr(){return asg()}
+  function asg(){const a=cond();const t=pk();if(t.k==='op'&&ASG.has(t.v)){p++;if(!['id','idx','fld'].includes(a.k))throw cErr('lado esquerdo da atribuição não é uma variável',t.line);const b=asg();return {k:'asg',op:t.v,a,b,line:t.line}}return a}
+  function cond(){const c=bin(0);if(is('?')){const line=nx().line;const a=asg();exp(':');const b=cond();return {k:'cond',c,a,b,line}}return c}
+  const LV=[['||'],['&&'],['|'],['^'],['&'],['==','!='],['<','>','<=','>='],['<<','>>','>>>'],['+','-'],['*','/','%']];
+  function bin(l){if(l>=LV.length)return un();let a=bin(l+1);for(;;){const t=pk();if(t.k==='op'&&LV[l].includes(t.v)){p++;const b=bin(l+1);a={k:(t.v==='&&'||t.v==='||')?'log':'bin',op:t.v,a,b,line:t.line}}else return a}}
+  function un(){const t=pk();
+    if(t.k==='op'&&(t.v==='++'||t.v==='--')){p++;return {k:'pre',op:t.v,a:un(),line:t.line}}
+    if(t.k==='op'&&(t.v==='-'||t.v==='+'||t.v==='!'||t.v==='~')){p++;return {k:'un',op:t.v,a:un(),line:t.line}}
+    if(is('(')&&pk(1).k==='id'&&PRIM.has(pk(1).v)&&(is(')',2)||is('[',2))){p++;const ty=parseType();exp(')');return {k:'cast',t:ty,a:un(),line:t.line}}
+    return post()}
+  function post(){let a=prim();for(;;){const t=pk();
+    if(is('[')){p++;const i=expr();exp(']');a={k:'idx',a,i,line:t.line}}
+    else if(is('.')){p++;const n=ident();if(is('('))a={k:'call',o:a,n,args:args(),line:t.line};else a={k:'fld',a,n,line:t.line}}
+    else if(is('++')||is('--')){p++;a={k:'post',op:t.v,a,line:t.line}}
+    else return a}}
+  function args(){exp('(');const r=[];if(!is(')')){do r.push(expr());while(acc(','))}exp(')');return r}
+  function prim(){const t=pk(),line=t.line;
+    if(t.k==='num'){p++;return {k:'lit',v:t.v,t:t.t,line}}
+    if(t.k==='str'){p++;return {k:'lit',v:t.v,t:'String',line}}
+    if(acc('true'))return {k:'lit',v:true,t:'boolean',line};
+    if(acc('false'))return {k:'lit',v:false,t:'boolean',line};
+    if(acc('null'))return {k:'lit',v:null,t:'null',line};
+    if(acc('(')){const e=expr();exp(')');return e}
+    if(acc('new')){const ty=ident();
+      if(is('[')){const dims=[];let extra=0;while(is('[')){p++;if(is(']')){p++;extra++}else{dims.push(expr());exp(']')}}
+        if(is('{'))return {k:'arrlit',items:arrInit().items,t:ty+'[]'.repeat(extra),line};
+        return {k:'newarr',et:ty,dims,extra,line}}
+      if(is('<'))skipBal('<','>');
+      return {k:'new',t:ty,args:args(),line}}
+    if(is('this'))throw cErr("'this' não é aceito aqui: escreva métodos static",line);
+    if(t.k==='id'){p++;if(is('('))return {k:'call',o:null,n:t.v,args:args(),line};return {k:'id',n:t.v,line}}
+    throw cErr(`expressão inválida perto de '${t.v}'`,line)}
+  while(pk().k!=='eof'){
+    if(acc('import')||acc('package')){while(!acc(';')){if(nx().k==='eof')break}continue}
+    member();
+  }
+  return {methods,fields};
+}
+
+function fmtV(v,t){
+  if(v===undefined)return '?';
+  if(v===null)return 'null';
+  if(v instanceof JArr){const s=v.a.slice(0,20).map(x=>fmtV(x,v.t));return '['+s.join(', ')+(v.a.length>20?', …':'')+']'}
+  if(v instanceof JObj){if(v.c==='No')return `nó(${v.f.dado})`;const s=[];let c=v.f.inicio,k=0;while(c&&k<12){s.push(c.f.dado);c=c.f.proximo;k++}return 'lista['+s.join(', ')+(c?', …':'')+']'}
+  if(typeof v==='boolean')return String(v);
+  if(typeof v==='string')return '"'+v+'"';
+  if(t==='char')return "'"+String.fromCharCode(v)+"'";
+  if(t==='double'||t==='float')return Number.isInteger(v)?v.toFixed(1):String(v);
+  return String(v);
+}
+
+function run(prog,name,args,opt={}){
+  const st={cl:[],steps:0,limit:opt.limit||3e6,depth:0,maxDepth:0,calls:{},arrs:0,buf:'',reads:0,writes:0,dado:0,sortUsed:false,trace:opt.trace?[]:null,traceMax:opt.traceMax||400};
+  const G=new Map();
+  const BRK={s:'brk'},CONT={s:'cont'};
+  function tick(line){if(++st.steps>st.limit)throw new JErr('timeout',`Tempo esgotado: mais de ${st.limit.toLocaleString('pt-BR')} operações. Provável laço infinito.`,line)}
+  function hasVar(F,n){for(const s of F.s)if(s.has(n))return true;return G.has(n)}
+  function look(F,n,line){for(let i=F.s.length-1;i>=0;i--){const r=F.s[i].get(n);if(r)return r}const g=G.get(n);if(g)return g;throw cErr(`variável '${n}' não foi declarada (cannot find symbol)`,line)}
+  function declare(F,n,t,v,line){for(const sc of F.s)if(sc.has(n))throw cErr(`a variável '${n}' já foi declarada neste método`,line);F.s[F.s.length-1].set(n,{t,v:coerce(v,t)})}
+  function fieldName(c,n,line){const C=CLS[c];if(!C)throw cErr(`o tipo ${c} não tem campos`,line);if(C[n])return n;const a=ALIAS[c][n];if(a)return a;throw cErr(`a classe ${c} não tem o campo '${n}' (campos: ${Object.keys(C).join(', ')})`,line)}
+  function compat(t,et,line){
+    if(t===et||t==='var')return;
+    if(et==='null'){if(isNum(t)||t==='boolean')throw cErr(`null não pode ser guardado em ${t}`,line);return}
+    if(isNum(t)&&isNum(et)){const r={byte:1,short:2,char:2,int:3,long:4,float:5,double:6};if(r[et]>r[t])throw cErr(`possível perda de precisão: ${et} para ${t} (use um cast, ex.: (${t}))`,line);return}
+    throw cErr(`tipos incompatíveis: ${et} não pode ser convertido para ${t}`,line)}
+  function tyOf(e,F){if(e._t)return e._t;const t=ty(e,F);e._t=t;return t}
+  function ty(e,F){switch(e.k){
+    case 'lit':return e.t;
+    case 'id':return look(F,e.n,e.line).t;
+    case 'bin':{if(['==','!=','<','>','<=','>='].includes(e.op))return 'boolean';const a=tyOf(e.a,F),b=tyOf(e.b,F);if(e.op==='+'&&(a==='String'||b==='String'))return 'String';if(a==='boolean')return 'boolean';if(!isNum(a)||!isNum(b))throw cErr(`operador '${e.op}' não se aplica a ${isNum(a)?b:a}`,e.line);return numT(a,b)}
+    case 'log':return 'boolean';
+    case 'un':return e.op==='!'?'boolean':numT(tyOf(e.a,F),'int');
+    case 'pre':case 'post':case 'asg':return tyOf(e.a,F);
+    case 'cond':{const a=tyOf(e.a,F),b=tyOf(e.b,F);return isNum(a)&&isNum(b)?numT(a,b):(a==='null'?b:a)}
+    case 'idx':{const a=tyOf(e.a,F);if(!a.endsWith('[]'))throw cErr(`'${a}' não é um vetor: não dá para usar [ ]`,e.line);return a.slice(0,-2)}
+    case 'fld':{if(e.a.k==='id'&&e.a.n==='Integer'&&!hasVar(F,'Integer'))return 'int';const a=tyOf(e.a,F);if(a.endsWith('[]')){if(e.n==='length')return 'int';throw cErr(`vetor não tem '.${e.n}' (use .length)`,e.line)}return CLS[a]?CLS[a][fieldName(a,e.n,e.line)]:(()=>{throw cErr(`'${a}' não tem o campo '${e.n}'`,e.line)})()}
+    case 'call':return callType(e,F);
+    case 'new':return e.t;
+    case 'newarr':return e.et+'[]'.repeat(e.dims.length+e.extra);
+    case 'arrlit':return e.t||'int[]';
+    case 'cast':return e.t;
+  }}
+  function isStatic(o,F,n){return o&&o.k==='id'&&o.n===n&&!hasVar(F,n)}
+  function callType(e,F){const o=e.o;
+    if(!o){const c=prog.methods[e.n];if(!c)throw cErr(`o método '${e.n}' não existe (cannot find symbol)`,e.line);return c[0].rt}
+    if(isStatic(o,F,'Math')){if(['abs','max','min'].includes(e.n))return e.args.reduce((t,a)=>numT(t,tyOf(a,F)),'int');if(e.n==='round')return 'long';return 'double'}
+    if(isStatic(o,F,'Arrays')){if(e.n==='toString')return 'String';if(e.n==='copyOf'||e.n==='copyOfRange')return tyOf(e.args[0],F);return 'void'}
+    if(o.k==='fld'&&o.a.k==='id'&&o.a.n==='System')return 'void';
+    if(o.k==='id'&&!hasVar(F,o.n)&&prog.methods[e.n])return prog.methods[e.n][0].rt;
+    const ot=tyOf(o,F);
+    if(ot==='String'){if(['length','compareTo','indexOf'].includes(e.n))return 'int';if(e.n==='charAt')return 'char';if(e.n==='equals')return 'boolean';return 'String'}
+    throw cErr(`método '${e.n}' não é aceito em ${ot} por este corretor`,e.line)}
+  function jstr(v,t){if(v===null)return 'null';if(v instanceof JArr)return `[${v.t==='int'?'I':v.t}@${(0x1b6d3586+v.id).toString(16)}`;if(v instanceof JObj)return `${v.c}@${(0x4554617c+v.id).toString(16)}`;if(t==='char')return String.fromCharCode(v);if((t==='double'||t==='float')&&Number.isInteger(v))return v.toFixed(1);return String(v)}
+  function arrChk(a,i,line){if(a===null)throw rErr('NullPointerException','o vetor é null',line);if(!(a instanceof JArr))throw cErr('isso não é um vetor',line);if(typeof i!=='number')throw cErr('índice precisa ser int',line);if(i<0||i>=a.a.length)throw rErr('ArrayIndexOutOfBoundsException',`Index ${i} out of bounds for length ${a.a.length}`,line)}
+  function boolChk(v,line){if(typeof v!=='boolean')throw cErr("a condição precisa ser boolean (usou '=' no lugar de '=='?)",line)}
+  function arrFrom(lit,t,F){st.arrs++;if(!t.endsWith('[]'))throw cErr('inicializador { } só pode ser usado com vetores',lit.line);const et=t.slice(0,-2);return new JArr(et,lit.items.map(it=>it.k==='arrlit'?arrFrom(it,et,F):coerce(ev(it,F),et)))}
+  function arith(op,a,b,t,line,ta,tb){
+    if(t==='String'&&op==='+')return jstr(a,ta)+jstr(b,tb);
+    if(t==='boolean'){if(op==='&')return a&&b;if(op==='|')return a||b;if(op==='^')return a!==b;throw cErr(`operador '${op}' não se aplica a boolean`,line)}
+    if(typeof a!=='number'||typeof b!=='number')throw cErr(`operador '${op}' inválido para esses valores`,line);
+    const I=integral(t);
+    switch(op){
+      case '+':return coerce(a+b,t);case '-':return coerce(a-b,t);
+      case '*':return t==='int'?Math.imul(a,b):coerce(a*b,t);
+      case '/':if(I){if(b===0)throw rErr('ArithmeticException','/ by zero',line);return coerce(Math.trunc(a/b),t)}return a/b;
+      case '%':if(I&&b===0)throw rErr('ArithmeticException','/ by zero',line);return a%b;
+      case '&':return a&b;case '|':return a|b;case '^':return a^b;case '<<':return a<<b;case '>>':return a>>b;case '>>>':return a>>>b;
+    }throw cErr(`operador '${op}' não suportado`,line)}
+  function store(l,v,F){
+    if(l.k==='id'){look(F,l.n,l.line).v=v;return}
+    if(l.k==='idx'){const a=ev(l.a,F),i=ev(l.i,F);arrChk(a,i,l.line);a.a[i]=coerce(v,a.t);st.writes++;return}
+    const o=ev(l.a,F);if(o===null)throw rErr('NullPointerException',`atribuição a '.${l.n}' em uma referência null`,l.line);if(o instanceof JArr)throw cErr('o tamanho (length) de um vetor não pode ser alterado',l.line);o.f[fieldName(o.c,l.n,l.line)]=v}
+  function ev(e,F){switch(e.k){
+    case 'lit':return e.v;
+    case 'id':{const r=look(F,e.n,e.line);if(r.v===undefined)throw cErr(`a variável '${e.n}' pode não ter sido inicializada`,e.line);return r.v}
+    case 'bin':{const a=ev(e.a,F),b=ev(e.b,F);const op=e.op;
+      if(op==='=='||op==='!='){const r=a===b;return op==='=='?r:!r}
+      if(op==='<'||op==='>'||op==='<='||op==='>='){if(typeof a!=='number'||typeof b!=='number')throw cErr(`operador '${op}' exige números`,e.line);return op==='<'?a<b:op==='>'?a>b:op==='<='?a<=b:a>=b}
+      return arith(op,a,b,tyOf(e,F),e.line,tyOf(e.a,F),tyOf(e.b,F))}
+    case 'log':{const a=ev(e.a,F);boolChk(a,e.line);if(e.op==='&&'){if(!a)return false}else if(a)return true;const b=ev(e.b,F);boolChk(b,e.line);return b}
+    case 'un':{const a=ev(e.a,F);if(e.op==='!'){boolChk(a,e.line);return !a}if(typeof a!=='number')throw cErr(`'${e.op}' exige número`,e.line);if(e.op==='-')return coerce(-a,tyOf(e,F));if(e.op==='~')return ~a;return a}
+    case 'pre':case 'post':{const t=tyOf(e.a,F);if(!isNum(t))throw cErr(`'${e.op}' exige variável numérica`,e.line);const old=ev(e.a,F);const nv=coerce(old+(e.op==='++'?1:-1),t);store(e.a,nv,F);return e.k==='pre'?nv:old}
+    case 'asg':{const t=tyOf(e.a,F);let v;
+      if(e.op==='='){if(e.b.k==='arrlit')throw cErr('inicializador { } só pode ser usado na declaração',e.line);v=ev(e.b,F);compat(t,tyOf(e.b,F),e.line)}
+      else{const old=ev(e.a,F),b=ev(e.b,F),tb=tyOf(e.b,F);v=arith(e.op.slice(0,-1),old,b,t==='String'?'String':(t==='boolean'?'boolean':numT(t,tb)),e.line,t,tb)}
+      v=coerce(v,t);store(e.a,v,F);return v}
+    case 'cond':{const c=ev(e.c,F);boolChk(c,e.line);return c?ev(e.a,F):ev(e.b,F)}
+    case 'idx':{const a=ev(e.a,F),i=ev(e.i,F);arrChk(a,i,e.line);st.reads++;return a.a[i]}
+    case 'fld':{
+      if(e.a.k==='id'&&e.a.n==='Integer'&&!hasVar(F,'Integer')){if(e.n==='MAX_VALUE')return 2147483647;if(e.n==='MIN_VALUE')return -2147483648;throw cErr('Integer.'+e.n+' não suportado',e.line)}
+      const o=ev(e.a,F);
+      if(o instanceof JArr){if(e.n==='length')return o.a.length;throw cErr(`vetor não tem '.${e.n}' (use .length)`,e.line)}
+      if(o===null)throw rErr('NullPointerException',`acesso a '.${e.n}' em uma referência null`,e.line);
+      if(!(o instanceof JObj))throw cErr(`'.${e.n}' não pode ser usado aqui`,e.line);
+      const f=fieldName(o.c,e.n,e.line);if(f==='dado')st.dado++;return o.f[f]}
+    case 'call':return call(e,F);
+    case 'new':{if(!CLS[e.t])throw cErr(`a classe '${e.t}' não existe aqui (use No ou ListaDupla)`,e.line);const o=new JObj(e.t);const a=e.args.map(x=>ev(x,F));if(e.t==='No'&&a.length)o.f.dado=coerce(a[0],'int');return o}
+    case 'newarr':{st.arrs++;const dims=e.dims.map(d=>ev(d,F));const mk=k=>{const n=dims[k];if(n<0)throw rErr('NegativeArraySizeException',String(n),e.line);const et=e.et+'[]'.repeat(dims.length-k-1+e.extra);return new JArr(et,Array.from({length:n},()=>k<dims.length-1?mk(k+1):dflt(et)))};return mk(0)}
+    case 'arrlit':if(e.t)return arrFrom(e,e.t,F);throw cErr('inicializador { } só pode ser usado na declaração',e.line);
+    case 'cast':{const v=ev(e.a,F);return typeof v==='number'?coerce(v,e.t):v}
+  }}
+  function call(e,F){const o=e.o;
+    if(o&&o.k==='fld'&&o.a.k==='id'&&o.a.n==='System'&&!hasVar(F,'System')){const a=e.args.map(x=>ev(x,F));const s=a.length?jstr(a[0],tyOf(e.args[0],F)):'';if(st.buf.length<20000)st.buf+=s+(e.n==='print'?'':'\n');return}
+    if(isStatic(o,F,'Math')){const ok=['abs','max','min','sqrt','pow','floor','ceil','round','random'];if(!ok.includes(e.n))throw cErr(`Math.${e.n} não é aceito`,e.line);const a=e.args.map(x=>ev(x,F));return coerce(Math[e.n](...a),callType(e,F))}
+    if(isStatic(o,F,'Arrays')){const a=e.args.map(x=>ev(x,F));const A=a[0];if(!(A instanceof JArr))throw rErr('NullPointerException','vetor null',e.line);
+      switch(e.n){case 'toString':return '['+A.a.map(x=>jstr(x,A.t)).join(', ')+']';
+        case 'copyOf':st.arrs++;return new JArr(A.t,Array.from({length:a[1]},(_,i)=>i<A.a.length?A.a[i]:dflt(A.t)));
+        case 'copyOfRange':{st.arrs++;const f=a[1],t=a[2];if(f<0||f>A.a.length||f>t)throw rErr('ArrayIndexOutOfBoundsException',`from ${f} to ${t}`,e.line);return new JArr(A.t,Array.from({length:t-f},(_,i)=>f+i<A.a.length?A.a[f+i]:dflt(A.t)))}
+        case 'fill':A.a.fill(coerce(a[1],A.t));return;
+        case 'sort':st.sortUsed=true;A.a.sort((x,y)=>x-y);return;}
+      throw cErr(`Arrays.${e.n} não é aceito`,e.line)}
+    if(!o||(o.k==='id'&&!hasVar(F,o.n)&&prog.methods[e.n]))return invoke(e,F);
+    const ov=ev(o,F);
+    if(typeof ov==='string'){const a=e.args.map(x=>ev(x,F));if(e.n==='length')return ov.length;if(e.n==='charAt'){if(a[0]<0||a[0]>=ov.length)throw rErr('StringIndexOutOfBoundsException','index '+a[0],e.line);return ov.charCodeAt(a[0])}if(e.n==='equals')return ov===a[0]}
+    if(ov===null)throw rErr('NullPointerException',`chamada de ${e.n}() em uma referência null`,e.line);
+    throw cErr(`método '${e.n}' não é aceito por este corretor`,e.line)}
+  function invoke(e,F){const c=prog.methods[e.n];if(!c)throw cErr(`o método '${e.n}' não existe (cannot find symbol)`,e.line);const m=c.find(d=>d.params.length===e.args.length);if(!m)throw cErr(`o método '${e.n}' foi chamado com ${e.args.length} argumento(s), mas não há versão com essa quantidade`,e.line);
+    const args=e.args.map((x,i)=>{compat(m.params[i].t,tyOf(x,F),e.line);return ev(x,F)});return exec_m(m,args,e.line)}
+  function soErr(line){const c={};let best=line,bn=0;for(const k of st.cl){const key=k[0]+'@'+k[1];c[key]=(c[key]||0)+1;if(c[key]>bn){bn=c[key];best=k[1]}}return rErr('StackOverflowError',`recursão sem fim: a chamada da linha ${best} se repete sem chegar ao caso base`,best)}
+  function exec_m(m,args,line){st.calls[m.name]=(st.calls[m.name]||0)+1;if(st.depth+1>st.maxDepth)st.maxDepth=st.depth+1;if(++st.depth>900){st.depth--;throw soErr(line)}st.cl.push([m.name,line]);
+    const F={s:[new Map()],m};m.params.forEach((p,i)=>F.s[0].set(p.n,{t:p.t,v:coerce(args[i],p.t)}));
+    let r;try{r=exec(m.body,F)}catch(e){if(e instanceof RangeError)throw soErr(line);throw e}finally{st.depth--;st.cl.pop()}
+    if(r&&r.s==='ret')return r.v;
+    if(m.rt!=='void')throw cErr(`o método '${m.name}' terminou sem executar um 'return' (missing return statement)`,m.line);}
+  function tr(line,F,note){if(!st.trace||st.trace.length>=st.traceMax)return;const vars={};for(const sc of F.s)for(const [k,r] of sc)vars[k]=fmtV(r.v,r.t);st.trace.push({line,vars,note:note||'',m:F.m.name})}
+  function loopR(r){return r===BRK?1:(r&&r.s==='ret'?2:0)}
+  function exec(s,F){
+    tick(s.line);
+    switch(s.k){
+    case 'block':{F.s.push(new Map());try{for(const x of s.body){const r=exec(x,F);if(r)return r}}finally{F.s.pop()}return}
+    case 'empty':return;
+    case 'decl':{for(const d of s.ds){let v,t=d.t;if(d.init){if(d.init.k==='arrlit')v=arrFrom(d.init,t,F);else{v=ev(d.init,F);const it=tyOf(d.init,F);if(t==='var')t=it;compat(t,it,s.line)}}declare(F,d.n,t,v,s.line)}tr(s.line,F);return}
+    case 'expr':ev(s.e,F);tr(s.line,F);return;
+    case 'if':{const c=ev(s.c,F);boolChk(c,s.line);tr(s.line,F,c?'condição verdadeira':'condição falsa');if(c)return exec(s.a,F);if(s.b)return exec(s.b,F);return}
+    case 'while':for(;;){tick(s.line);const c=ev(s.c,F);boolChk(c,s.line);tr(s.line,F,c?'repete o laço':'sai do laço');if(!c)return;const r=exec(s.body,F),q=loopR(r);if(q===1)return;if(q===2)return r}
+    case 'do':for(;;){tick(s.line);const r=exec(s.body,F),q=loopR(r);if(q===1)return;if(q===2)return r;const c=ev(s.c,F);boolChk(c,s.line);tr(s.line,F,c?'repete o laço':'sai do laço');if(!c)return}
+    case 'for':{F.s.push(new Map());try{const sv=st.trace;st.trace=null;try{for(const i of s.init)exec(i,F)}finally{st.trace=sv}for(;;){tick(s.line);let c=true;if(s.c){c=ev(s.c,F);boolChk(c,s.line);tr(s.line,F,c?'repete o laço':'sai do laço')}if(!c)return;const r=exec(s.body,F),q=loopR(r);if(q===1)return;if(q===2)return r;for(const u of s.upd)ev(u,F)}}finally{F.s.pop()}}
+    case 'foreach':{const it=ev(s.it,F);if(it===null)throw rErr('NullPointerException','vetor null no for-each',s.line);if(!(it instanceof JArr))throw cErr('o for-each deste corretor só percorre vetores',s.line);
+      F.s.push(new Map());try{for(let k=0;k<it.a.length;k++){tick(s.line);st.reads++;const sc=F.s[F.s.length-1];if(k===0)declare(F,s.n,s.t,it.a[k],s.line);else sc.get(s.n).v=coerce(it.a[k],s.t);tr(s.line,F);const r=exec(s.body,F),q=loopR(r);if(q===1)break;if(q===2)return r}}finally{F.s.pop()}return}
+    case 'ret':{let v;if(s.e){if(F.m.rt==='void')throw cErr('método void não pode retornar valor',s.line);v=ev(s.e,F);compat(F.m.rt,tyOf(s.e,F),s.line);v=coerce(v,F.m.rt)}else if(F.m.rt!=='void')throw cErr('return sem valor em um método que deve retornar '+F.m.rt,s.line);tr(s.line,F,s.e?'retorna '+fmtV(v,F.m.rt):'retorna');return {s:'ret',v}}
+    case 'brk':return BRK;
+    case 'cont':return CONT;
+    case 'throw':{ev(s.e,F);throw rErr('Exceção lançada pelo seu código','',s.line)}
+    }}
+  const cands=prog.methods[name];
+  if(!cands)throw cErr(`método '${name}' não encontrado`,1);
+  const m=cands.find(d=>d.params.length===args.length);
+  if(!m)throw cErr(`o método '${name}' deve ter ${args.length} parâmetro(s)`,cands[0].line);
+  try{
+    const F0={s:[new Map()],m:{name:'<static>',rt:'void'}};
+    for(const f of prog.fields){let v=dflt(f.t);if(f.init)v=f.init.k==='arrlit'?arrFrom(f.init,f.t,F0):coerce(ev(f.init,F0),f.t);G.set(f.n,{t:f.t,v})}
+    const ret=exec_m(m,args,m.line);
+    return {ret,out:st.buf,steps:st.steps,reads:st.reads,writes:st.writes,dado:st.dado,sortUsed:st.sortUsed,trace:st.trace,maxDepth:st.maxDepth,calls:st.calls,arrs:st.arrs};
+  }catch(err){
+    if(err instanceof RangeError){const e2=rErr('StackOverflowError','recursão profunda demais',null);e2.st=st;throw e2}
+    if(err instanceof JErr){err.st=st;throw err}
+    throw err;
+  }
+}
+function mkList(vals){const L=new JObj('ListaDupla');let prev=null;const nodes=[];for(const v of vals){const n=new JObj('No');n.f.dado=v;n.f.anterior=prev;if(prev)prev.f.proximo=n;else L.f.inicio=n;prev=n;nodes.push(n)}L.f.fim=prev;L.f.tamanho=vals.length;return {L,nodes}}
+function checkList(L,n){
+  const pr=[],vals=[],seen=[];let cur=L.f.inicio,prev=null,k=0,cyc=false;
+  if(cur&&cur.f.anterior!==null)pr.push('o primeiro nó (inicio) deveria ter anterior = null');
+  while(cur){if(++k>n+3){cyc=true;pr.push('a lista ficou com um ciclo: seguindo proximo nunca se chega a null');break}
+    vals.push(cur.f.dado);seen.push(cur);if(cur.f.anterior!==prev&&pr.length<4)pr.push(`o nó com dado ${cur.f.dado} tem o ponteiro anterior errado`);prev=cur;cur=cur.f.proximo}
+  if(!cyc){if(L.f.fim!==prev)pr.push('lista.fim não aponta para o último nó');if(vals.length!==n)pr.push(`percorrendo por proximo há ${vals.length} nó(s); deveria haver ${n}`)}
+  return {vals,pr,nodes:seen};
+}
+return {parse,run,JArr,JObj,JErr,fmtV,mkList,checkList};
+})();
+
+/* ===== Exercícios e correção (aula 06) ===== */
+const TROCA=`static void troca(int[] v, int a, int b) {
+    int t = v[a]; v[a] = v[b]; v[b] = t;
+}`;
+const EXS=[
+{id:'mer1',tab:'merge',kind:'arr-sort',call:'range',method:'mergeSort',params:['int[]','int','int'],rt:'void',sig:'static void mergeSort(int[] v, int esq, int dir)',
+ checks:['nlognInv'],title:'Merge Sort em vetor',
+ enun:'Implemente <code>mergeSort</code> e <code>merge</code> como na aula: divida ao meio até sobrar 1 elemento e intercale as metades copiadas em <code>a</code> e <code>b</code>. Use <code>&lt;=</code> no merge para manter a estabilidade. O corretor chama <code>mergeSort(v, 0, v.length - 1)</code> e confere que o custo é Θ(n log n) mesmo no vetor inverso.',
+ start:`static void mergeSort(int[] v, int esq, int dir) {
+    if (esq >= dir) return;
+    // seu código aqui: divida e chame merge
+
+}
+
+static void merge(int[] v, int esq, int meio, int dir) {
+    int[] a = Arrays.copyOfRange(v, esq, meio + 1);
+    int[] b = Arrays.copyOfRange(v, meio + 1, dir + 1);
+    int i = 0, j = 0, k = esq;
+    // seu código aqui: intercale a e b em v[esq..dir]
+
+}`,
+ sol:`static void mergeSort(int[] v, int esq, int dir) {
+    if (esq >= dir) return;
+    int meio = esq + (dir - esq) / 2;
+    mergeSort(v, esq, meio);
+    mergeSort(v, meio + 1, dir);
+    merge(v, esq, meio, dir);
+}
+
+static void merge(int[] v, int esq, int meio, int dir) {
+    int[] a = Arrays.copyOfRange(v, esq, meio + 1);
+    int[] b = Arrays.copyOfRange(v, meio + 1, dir + 1);
+    int i = 0, j = 0, k = esq;
+    while (i < a.length && j < b.length)
+        v[k++] = (a[i] <= b[j]) ? a[i++] : b[j++];
+    while (i < a.length) v[k++] = a[i++];
+    while (j < b.length) v[k++] = b[j++];
+}`},
+{id:'mer2',tab:'merge',kind:'list-sort',method:'ordenar',params:['ListaDupla'],rt:'void',sig:'static void ordenar(ListaDupla lista)',
+ checks:['noAux','nlognList','relink'],title:'Merge Sort em lista duplamente encadeada',slide:'Exercício 1 da aula 06',
+ enun:'Implemente o Merge Sort numa lista duplamente encadeada, <b>sem vetor auxiliar</b>. Dica do slide: ache o meio com ponteiros lento/rápido, corte a lista, ordene as duas metades e intercale religando os nós. No fim, refaça os ponteiros <code>anterior</code> e o <code>fim</code>. Você pode criar métodos auxiliares (por exemplo, um que recebe e devolve um <code>No</code>).',
+ start:`static void ordenar(ListaDupla lista) {
+    lista.inicio = mergeSort(lista.inicio);
+    // refaça os ponteiros anterior e lista.fim aqui
+
+}
+
+// Ordena a cadeia que começa em cabeca (seguindo proximo) e devolve a nova cabeça.
+static No mergeSort(No cabeca) {
+    if (cabeca == null || cabeca.proximo == null) return cabeca;
+    // seu código aqui: lento/rápido, cortar, ordenar as metades, intercalar
+
+    return cabeca;
+}`,
+ sol:`static void ordenar(ListaDupla lista) {
+    lista.inicio = mergeSort(lista.inicio);
+    No ant = null;                       // refaz anterior e fim
+    for (No p = lista.inicio; p != null; p = p.proximo) {
+        p.anterior = ant;
+        ant = p;
+    }
+    lista.fim = ant;
+}
+
+static No mergeSort(No cabeca) {
+    if (cabeca == null || cabeca.proximo == null) return cabeca;
+    No lento = cabeca, rapido = cabeca.proximo;
+    while (rapido != null && rapido.proximo != null) {
+        lento = lento.proximo;
+        rapido = rapido.proximo.proximo;
+    }
+    No direita = lento.proximo;
+    lento.proximo = null;                // corta em duas cadeias
+    return intercala(mergeSort(cabeca), mergeSort(direita));
+}
+
+static No intercala(No a, No b) {
+    No sentinela = new No(0);
+    No cauda = sentinela;
+    while (a != null && b != null) {
+        if (a.dado <= b.dado) { cauda.proximo = a; a = a.proximo; }
+        else { cauda.proximo = b; b = b.proximo; }
+        cauda = cauda.proximo;
+    }
+    cauda.proximo = (a != null) ? a : b;
+    return sentinela.proximo;
+}`},
+{id:'mer3',tab:'merge',kind:'arr-sort',call:'range',method:'mergeSort',params:['int[]','int','int'],rt:'void',sig:'static void mergeSort(int[] v, int esq, int dir)',
+ checks:[],title:'Encontre o erro',bug:true,
+ enun:'Este Merge Sort perde e duplica elementos. Compare a entrada com a saída nos testes que falham e use o teste de mesa para olhar os vetores <code>a</code> e <code>b</code>. Lembre: em <code>copyOfRange(v, de, ate)</code> o índice <code>ate</code> não é copiado.',
+ start:`static void mergeSort(int[] v, int esq, int dir) {
+    if (esq >= dir) return;
+    int meio = esq + (dir - esq) / 2;
+    mergeSort(v, esq, meio);
+    mergeSort(v, meio + 1, dir);
+    merge(v, esq, meio, dir);
+}
+
+static void merge(int[] v, int esq, int meio, int dir) {
+    int[] a = Arrays.copyOfRange(v, esq, meio);
+    int[] b = Arrays.copyOfRange(v, meio + 1, dir + 1);
+    int i = 0, j = 0, k = esq;
+    while (i < a.length && j < b.length)
+        v[k++] = (a[i] <= b[j]) ? a[i++] : b[j++];
+    while (i < a.length) v[k++] = a[i++];
+    while (j < b.length) v[k++] = b[j++];
+}`,
+ sol:`// a deve ir até meio, inclusive: o fim de copyOfRange é exclusivo.
+static void mergeSort(int[] v, int esq, int dir) {
+    if (esq >= dir) return;
+    int meio = esq + (dir - esq) / 2;
+    mergeSort(v, esq, meio);
+    mergeSort(v, meio + 1, dir);
+    merge(v, esq, meio, dir);
+}
+
+static void merge(int[] v, int esq, int meio, int dir) {
+    int[] a = Arrays.copyOfRange(v, esq, meio + 1);
+    int[] b = Arrays.copyOfRange(v, meio + 1, dir + 1);
+    int i = 0, j = 0, k = esq;
+    while (i < a.length && j < b.length)
+        v[k++] = (a[i] <= b[j]) ? a[i++] : b[j++];
+    while (i < a.length) v[k++] = a[i++];
+    while (j < b.length) v[k++] = b[j++];
+}`},
+{id:'qui1',tab:'quick',kind:'arr-sort',call:'range',method:'quickSort',params:['int[]','int','int'],rt:'void',sig:'static void quickSort(int[] v, int esq, int dir)',
+ checks:['nlognRand'],title:'Quick Sort em vetor (Lomuto)',
+ enun:'Implemente <code>quickSort</code> e <code>particiona</code> com o particionamento de Lomuto (pivô = último). <code>particiona</code> deve deixar o pivô na posição definitiva e devolver essa posição. O corretor chama <code>quickSort(v, 0, v.length - 1)</code> e confere o custo médio Θ(n log n).',
+ start:`static void quickSort(int[] v, int esq, int dir) {
+    if (esq >= dir) return;
+    // seu código aqui
+
+}
+
+static int particiona(int[] v, int esq, int dir) {
+    int pivo = v[dir], i = esq - 1;
+    // seu código aqui
+
+    return i + 1;
+}`,
+ sol:`static void quickSort(int[] v, int esq, int dir) {
+    if (esq >= dir) return;
+    int p = particiona(v, esq, dir);
+    quickSort(v, esq, p - 1);
+    quickSort(v, p + 1, dir);
+}
+
+static int particiona(int[] v, int esq, int dir) {
+    int pivo = v[dir], i = esq - 1;
+    for (int j = esq; j < dir; j++) {
+        if (v[j] <= pivo) {
+            i++;
+            int t = v[i]; v[i] = v[j]; v[j] = t;
+        }
+    }
+    int t = v[i + 1]; v[i + 1] = v[dir]; v[dir] = t;
+    return i + 1;   // posição final do pivô
+}`},
+{id:'qui2',tab:'quick',kind:'arr-sort',call:'range',method:'quickSort',params:['int[]','int','int'],rt:'void',sig:'static void quickSort(int[] v, int esq, int dir)',
+ checks:['med3','cutoff','stack'],extraTests:true,title:'Quick Sort híbrido',slide:'Exercício 2 da aula 06',
+ enun:'Melhore o Quick Sort: (1) pivô pela <b>mediana de três</b> (<code>v[esq]</code>, <code>v[meio]</code>, <code>v[dir]</code>); (2) partições com <b>até 10 elementos</b> vão para o Insertion Sort; (3) <b>recursão na menor partição e laço na maior</b>, para a pilha ficar O(log n). O corretor mede as três coisas: vetor já ordenado com n = 600, chamadas com n = 10 e profundidade da pilha.',
+ start:`static void quickSort(int[] v, int esq, int dir) {
+    // seu código aqui
+
+}
+
+static void insertionSort(int[] v, int esq, int dir) {
+    for (int i = esq + 1; i <= dir; i++) {
+        int chave = v[i], j = i - 1;
+        while (j >= esq && v[j] > chave) { v[j + 1] = v[j]; j--; }
+        v[j + 1] = chave;
+    }
+}
+
+static int particiona(int[] v, int esq, int dir) {
+    // escolha a mediana de três, leve-a para v[dir] e use Lomuto
+    int pivo = v[dir], i = esq - 1;
+    for (int j = esq; j < dir; j++) {
+        if (v[j] <= pivo) { i++; troca(v, i, j); }
+    }
+    troca(v, i + 1, dir);
+    return i + 1;
+}
+
+${TROCA}`,
+ sol:`static void quickSort(int[] v, int esq, int dir) {
+    while (dir - esq + 1 > 10) {
+        int p = particiona(v, esq, dir);
+        if (p - esq < dir - p) {          // recursão na menor
+            quickSort(v, esq, p - 1);
+            esq = p + 1;                  // laço na maior
+        } else {
+            quickSort(v, p + 1, dir);
+            dir = p - 1;
+        }
+    }
+    insertionSort(v, esq, dir);           // até 10 elementos
+}
+
+static void insertionSort(int[] v, int esq, int dir) {
+    for (int i = esq + 1; i <= dir; i++) {
+        int chave = v[i], j = i - 1;
+        while (j >= esq && v[j] > chave) { v[j + 1] = v[j]; j--; }
+        v[j + 1] = chave;
+    }
+}
+
+static int particiona(int[] v, int esq, int dir) {
+    int meio = esq + (dir - esq) / 2;     // mediana de três
+    if (v[meio] < v[esq]) troca(v, meio, esq);
+    if (v[dir] < v[esq]) troca(v, dir, esq);
+    if (v[dir] < v[meio]) troca(v, dir, meio);
+    troca(v, meio, dir);                  // mediana vira o pivô
+    int pivo = v[dir], i = esq - 1;
+    for (int j = esq; j < dir; j++) {
+        if (v[j] <= pivo) { i++; troca(v, i, j); }
+    }
+    troca(v, i + 1, dir);
+    return i + 1;
+}
+
+${TROCA}`},
+{id:'qui3',tab:'quick',kind:'arr-sort',call:'range',method:'quickSort',params:['int[]','int','int'],rt:'void',sig:'static void quickSort(int[] v, int esq, int dir)',
+ checks:[],title:'Encontre o erro',bug:true,
+ enun:'Este Quick Sort entra em recursão infinita (StackOverflowError) em alguns vetores. Em quais? Lembre que depois de <code>particiona</code> o pivô já está na posição definitiva.',
+ start:`static void quickSort(int[] v, int esq, int dir) {
+    if (esq >= dir) return;
+    int p = particiona(v, esq, dir);
+    quickSort(v, esq, p);
+    quickSort(v, p + 1, dir);
+}
+
+static int particiona(int[] v, int esq, int dir) {
+    int pivo = v[dir], i = esq - 1;
+    for (int j = esq; j < dir; j++) {
+        if (v[j] <= pivo) {
+            i++;
+            int t = v[i]; v[i] = v[j]; v[j] = t;
+        }
+    }
+    int t = v[i + 1]; v[i + 1] = v[dir]; v[dir] = t;
+    return i + 1;
+}`,
+ sol:`static void quickSort(int[] v, int esq, int dir) {
+    if (esq >= dir) return;
+    int p = particiona(v, esq, dir);
+    quickSort(v, esq, p - 1);   // o pivô (p) já está no lugar
+    quickSort(v, p + 1, dir);
+}
+
+static int particiona(int[] v, int esq, int dir) {
+    int pivo = v[dir], i = esq - 1;
+    for (int j = esq; j < dir; j++) {
+        if (v[j] <= pivo) {
+            i++;
+            int t = v[i]; v[i] = v[j]; v[j] = t;
+        }
+    }
+    int t = v[i + 1]; v[i + 1] = v[dir]; v[dir] = t;
+    return i + 1;
+}`},
+{id:'she1',tab:'shell',kind:'arr-sort',call:'arr',method:'shellSort',params:['int[]'],rt:'void',sig:'static void shellSort(int[] v)',
+ checks:['noAux','gaps'],title:'Shell Sort com gaps de Knuth',
+ enun:'Implemente o Shell Sort com a sequência de Knuth (1, 4, 13, 40, …): comece no maior h &lt; n/3, faça um Insertion Sort com saltos de h e divida h por 3 até chegar a 1. O corretor confere que não há vetor auxiliar e que os saltos realmente reduzem o trabalho (não é um Insertion Sort puro).',
+ start:`static void shellSort(int[] v) {
+    int n = v.length, h = 1;
+    while (h < n / 3) h = 3 * h + 1;   // Knuth
+    // seu código aqui
+
+}`,
+ sol:`static void shellSort(int[] v) {
+    int n = v.length, h = 1;
+    while (h < n / 3) h = 3 * h + 1;   // Knuth
+    for (; h >= 1; h /= 3) {
+        for (int i = h; i < n; i++) {
+            int temp = v[i], j = i;
+            while (j >= h && v[j - h] > temp) {
+                v[j] = v[j - h];
+                j -= h;
+            }
+            v[j] = temp;
+        }
+    }
+}`},
+{id:'she2',tab:'shell',kind:'gaps',method:'shellSortGaps',params:['int[]','int[]'],rt:'int',sig:'static int shellSortGaps(int[] v, int[] gaps)',
+ checks:['gapTable'],title:'Comparando sequências de gaps',slide:'Exercício 4 da aula 06',
+ enun:'Escreva um Shell Sort que recebe a sequência de gaps pronta (em ordem decrescente, terminando em 1) e <b>retorna o número de comparações</b>: conte 1 cada vez que <code>v[j − h] &gt; temp</code> for avaliado. O corretor roda seu código com as sequências de Shell, Knuth e Ciura e monta o quadro comparativo para n = 1.000, como no slide.',
+ start:`// Conte 1 comparação cada vez que v[j - h] > temp for avaliado.
+static int shellSortGaps(int[] v, int[] gaps) {
+    int comparacoes = 0;
+    for (int g = 0; g < gaps.length; g++) {
+        int h = gaps[g];
+        // seu código aqui
+
+    }
+    return comparacoes;
+}`,
+ sol:`static int shellSortGaps(int[] v, int[] gaps) {
+    int comparacoes = 0;
+    for (int g = 0; g < gaps.length; g++) {
+        int h = gaps[g];
+        for (int i = h; i < v.length; i++) {
+            int temp = v[i], j = i;
+            while (j >= h) {
+                comparacoes++;
+                if (v[j - h] <= temp) break;
+                v[j] = v[j - h];
+                j -= h;
+            }
+            v[j] = temp;
+        }
+    }
+    return comparacoes;
+}`},
+{id:'she3',tab:'shell',kind:'arr-sort',call:'arr',method:'shellSort',params:['int[]'],rt:'void',sig:'static void shellSort(int[] v)',
+ checks:[],title:'Encontre o erro',bug:true,
+ enun:'Este Shell Sort deixa o vetor quase ordenado, mas não totalmente. Rode o teste de mesa com o exemplo do slide e observe quais valores de h são usados. Qual passada está faltando?',
+ start:`static void shellSort(int[] v) {
+    int n = v.length, h = 1;
+    while (h < n / 3) h = 3 * h + 1;
+    for (; h > 1; h /= 3) {
+        for (int i = h; i < n; i++) {
+            int temp = v[i], j = i;
+            while (j >= h && v[j - h] > temp) {
+                v[j] = v[j - h];
+                j -= h;
+            }
+            v[j] = temp;
+        }
+    }
+}`,
+ sol:`// A última passada precisa ter h = 1 (Insertion Sort comum).
+static void shellSort(int[] v) {
+    int n = v.length, h = 1;
+    while (h < n / 3) h = 3 * h + 1;
+    for (; h >= 1; h /= 3) {
+        for (int i = h; i < n; i++) {
+            int temp = v[i], j = i;
+            while (j >= h && v[j - h] > temp) {
+                v[j] = v[j - h];
+                j -= h;
+            }
+            v[j] = temp;
+        }
+    }
+}`},
+{id:'hea1',tab:'heap',kind:'arr-sort',call:'arr',method:'heapSort',params:['int[]'],rt:'void',sig:'static void heapSort(int[] v)',
+ checks:['noAux','nlognRand'],title:'Heap Sort em vetor',
+ enun:'Implemente o Heap Sort em duas fases: construa o max-heap aplicando <code>heapify</code> do último nó interno (n/2 − 1) até a raiz; depois troque a raiz com o último elemento do heap, encolha o heap e restaure com <code>heapify</code>. Sem vetor auxiliar.',
+ start:`static void heapSort(int[] v) {
+    int n = v.length;
+    // fase 1: construir o max-heap
+
+    // fase 2: extrair o maior n - 1 vezes
+
+}
+
+static void heapify(int[] v, int n, int raiz) {
+    // seu código aqui (recursivo ou iterativo)
+
+}
+
+${TROCA}`,
+ sol:`static void heapSort(int[] v) {
+    int n = v.length;
+    for (int i = n / 2 - 1; i >= 0; i--)
+        heapify(v, n, i);
+    for (int i = n - 1; i >= 1; i--) {
+        troca(v, 0, i);          // maior vai p/ o fim
+        heapify(v, i, 0);
+    }
+}
+
+static void heapify(int[] v, int n, int raiz) {
+    while (true) {               // iterativo
+        int maior = raiz;
+        int e = 2 * raiz + 1, d = e + 1;
+        if (e < n && v[e] > v[maior]) maior = e;
+        if (d < n && v[d] > v[maior]) maior = d;
+        if (maior == raiz) return;
+        troca(v, raiz, maior);
+        raiz = maior;
+    }
+}
+
+${TROCA}`},
+{id:'hea2',tab:'heap',kind:'arr-sort',call:'arr',desc:true,method:'heapSortDecrescente',params:['int[]'],rt:'void',sig:'static void heapSortDecrescente(int[] v)',
+ checks:['noAux','nlognRand'],title:'Heap Sort decrescente com min-heap',slide:'Exercício 3 da aula 06',
+ enun:'Ordene em ordem <b>decrescente</b> usando um <b>min-heap</b>: inverta as comparações do heapify para que a raiz seja o menor. Assim, cada extração leva o menor para o fim do vetor.',
+ start:`static void heapSortDecrescente(int[] v) {
+    int n = v.length;
+    // seu código aqui
+
+}
+
+static void heapifyMin(int[] v, int n, int raiz) {
+    // seu código aqui: a raiz deve ser o MENOR
+
+}
+
+${TROCA}`,
+ sol:`static void heapSortDecrescente(int[] v) {
+    int n = v.length;
+    for (int i = n / 2 - 1; i >= 0; i--)
+        heapifyMin(v, n, i);
+    for (int i = n - 1; i >= 1; i--) {
+        troca(v, 0, i);          // menor vai p/ o fim
+        heapifyMin(v, i, 0);
+    }
+}
+
+static void heapifyMin(int[] v, int n, int raiz) {
+    while (true) {
+        int menor = raiz;
+        int e = 2 * raiz + 1, d = e + 1;
+        if (e < n && v[e] < v[menor]) menor = e;
+        if (d < n && v[d] < v[menor]) menor = d;
+        if (menor == raiz) return;
+        troca(v, raiz, menor);
+        raiz = menor;
+    }
+}
+
+${TROCA}`},
+{id:'hea3',tab:'heap',kind:'arr-sort',call:'arr',method:'heapSort',params:['int[]'],rt:'void',sig:'static void heapSort(int[] v)',
+ checks:[],title:'Encontre o erro',bug:true,
+ enun:'Este Heap Sort constrói o heap corretamente, mas o resultado sai errado. Acompanhe no teste de mesa a fase 2: qual é o tamanho do heap passado ao heapify depois de cada troca?',
+ start:`static void heapSort(int[] v) {
+    int n = v.length;
+    for (int i = n / 2 - 1; i >= 0; i--)
+        heapify(v, n, i);
+    for (int i = n - 1; i >= 1; i--) {
+        troca(v, 0, i);
+        heapify(v, n, 0);
+    }
+}
+
+static void heapify(int[] v, int n, int raiz) {
+    while (true) {
+        int maior = raiz;
+        int e = 2 * raiz + 1, d = e + 1;
+        if (e < n && v[e] > v[maior]) maior = e;
+        if (d < n && v[d] > v[maior]) maior = d;
+        if (maior == raiz) return;
+        troca(v, raiz, maior);
+        raiz = maior;
+    }
+}
+
+${TROCA}`,
+ sol:`static void heapSort(int[] v) {
+    int n = v.length;
+    for (int i = n / 2 - 1; i >= 0; i--)
+        heapify(v, n, i);
+    for (int i = n - 1; i >= 1; i--) {
+        troca(v, 0, i);
+        heapify(v, i, 0);    // o heap agora tem só i elementos
+    }
+}
+
+static void heapify(int[] v, int n, int raiz) {
+    while (true) {
+        int maior = raiz;
+        int e = 2 * raiz + 1, d = e + 1;
+        if (e < n && v[e] > v[maior]) maior = e;
+        if (d < n && v[d] > v[maior]) maior = d;
+        if (maior == raiz) return;
+        troca(v, raiz, maior);
+        raiz = maior;
+    }
+}
+
+${TROCA}`}
+];
+const SLIDEX={merge:{v:[38,27,43,3,9,82,10]},quick:{v:[10,80,30,90,40,50,70]},shell:{v:[35,33,42,10,14,19,27,44]},heap:{v:[4,10,3,5,1]}};
+const GAPS={
+  shell:n=>{const g=[];for(let h=Math.floor(n/2);h>=1;h=Math.floor(h/2))g.push(h);return g.length?g:[1]},
+  knuth:n=>{let h=1;while(h<Math.floor(n/3))h=3*h+1;const g=[];for(;h>=1;h=Math.floor(h/3))g.push(h);return g},
+  ciura:n=>{const g=[701,301,132,57,23,10,4,1].filter(h=>h<n||h===1);return g.length?g:[1]}
+};
+function refShell(v,gaps){v=v.slice();let c=0;for(const h of gaps){for(let i=h;i<v.length;i++){const t=v[i];let j=i;while(j>=h){c++;if(v[j-h]<=t)break;v[j]=v[j-h];j-=h}v[j]=t}}return {v,c}}
+
+const Grader=(()=>{
+  const {JArr,JObj}=JM;
+  const seeded=seed=>{let s=seed;return ()=>{s=s*16807%2147483647;return s/2147483647}};
+  const randArr=(r,n,lo=-20,hi=60)=>Array.from({length:n},()=>lo+Math.floor(r()*(hi-lo+1)));
+  const L=a=>'['+a.join(', ')+']';
+  const lg=n=>Math.log2(n);
+  const errInfo=e=>e instanceof JM.JErr?{kind:e.kind,msg:e.message,line:e.line}:{kind:'runtime',msg:String(e&&e.message||e),line:null};
+  function call(prog,ex,args,opt){try{return {ok:true,r:JM.run(prog,ex.method,args,opt)}}catch(e){return {ok:false,err:errInfo(e),st:e.st}}}
+  function prep(ex,src){
+    let prog;try{prog=JM.parse(src)}catch(e){return {fatal:errInfo(e)}}
+    const c=prog.methods[ex.method];
+    if(!c)return {fatal:{kind:'compile',msg:`Não encontrei o método ${ex.method}. A assinatura deve ser: ${ex.sig}`,line:null}};
+    const m=c.find(d=>d.params.length===ex.params.length&&d.params.every((p,i)=>p.t===ex.params[i]));
+    if(!m||m.rt!==ex.rt)return {fatal:{kind:'compile',msg:`A assinatura do método deve ser: ${ex.sig}`,line:(m||c[0]).line}};
+    return {prog};
+  }
+  const argsFor=(ex,arr)=>ex.call==='range'?[arr,0,arr.a.length-1]:[arr];
+  const expSort=(ex,v)=>{const s=v.slice().sort((a,b)=>a-b);return ex.desc?s.reverse():s};
+  function sortTests(ex){
+    const T=[['Exemplo do slide',SLIDEX[ex.tab].v],['Vetor vazio',[]],['1 elemento',[42]],['2 elementos',[2,1]],['Já ordenado',[1,2,3,4,5,6,7]],['Inverso',[9,8,7,5,3,1]],['Repetidos',[3,1,3,2,1,2]],['Todos iguais',[5,5,5,5,5]],['Negativos',[-2,5,-9,0,3,-1]]];
+    if(ex.extraTests)T.push(['11 elementos (passa do corte)',[11,3,7,1,9,2,8,4,10,6,5]],['25 elementos inversos',Array.from({length:25},(_,i)=>25-i)]);
+    const r=seeded(23);const R=[];for(let k=0;k<30;k++)R.push({name:'aleatório',v:randArr(r,2+Math.floor(r()*38))});
+    return {T:T.map(([name,v])=>({name,v})),R};
+  }
+  function summarize(res,label){const bad=res.filter(x=>!x.ok);return {name:label,ok:!bad.length,input:bad.length?bad[0].input:'',expected:bad.length?bad[0].expected:'',got:bad.length?bad[0].got:'',err:bad.length?bad[0].err:null,count:`${res.length-bad.length}/${res.length}`}}
+  const NA='Não avaliado: primeiro o código precisa ordenar corretamente.';
+  function measure(prog,ex,v){const arr=new JArr('int',v.slice());const c=call(prog,ex,argsFor(ex,arr));return c.ok&&arr.a.join()===expSort(ex,v).join()?c.r:null}
+  function measureList(prog,ex,v){const {L:l}=JM.mkList(v);const c=call(prog,ex,[l]);if(!c.ok)return null;const k=JM.checkList(l,v.length);return !k.pr.length&&k.vals.join()===expSort(ex,v).join()?c.r:null}
+  const CHECK={
+    nlognInv:(prog,ex)=>{const n=64,m=measure(prog,ex,Array.from({length:n},(_,i)=>n-i)),lim=2*n*Math.ceil(lg(n))+2*n;
+      return m?{ok:m.writes<=lim,req:true,name:'Θ(n log n) no vetor inverso',msg:m.writes<=lim?`Vetor inverso com n = ${n}: ${m.writes} escritas (≈ n·log₂ n = ${n*Math.ceil(lg(n))} no merge).`:`Vetor inverso com n = ${n}: ${m.writes} escritas. O Merge Sort escreve ≈ n·log₂ n = ${n*Math.ceil(lg(n))}; o seu parece quadrático (como Insertion ou Bubble).`}:{ok:null,req:true,name:'Θ(n log n) no vetor inverso',msg:NA}},
+    nlognRand:(prog,ex)=>{const n=256,r=seeded(9),m=measure(prog,ex,randArr(r,n,0,999)),lim=Math.round(6*n*lg(n));
+      return m?{ok:m.reads<=lim,req:true,name:'Θ(n log n) em vetor aleatório',msg:m.reads<=lim?`Aleatório com n = ${n}: ${m.reads} leituras do vetor (n·log₂ n = ${n*8}).`:`Aleatório com n = ${n}: ${m.reads} leituras do vetor, acima de 6·n·log₂ n = ${lim}. O custo parece quadrático.`}:{ok:null,req:true,name:'Θ(n log n) em vetor aleatório',msg:NA}},
+    noAux:(prog,ex)=>{const r=seeded(4),v=randArr(r,20);const m=ex.kind==='list-sort'?measureList(prog,ex,v):measure(prog,ex,v);
+      return m?{ok:m.arrs===0,req:true,name:'Sem vetor auxiliar',msg:m.arrs===0?'Nenhum vetor foi criado: ordenação in-place.':`Seu código criou ${m.arrs} vetor(es) (new, copyOf ou copyOfRange). O exercício pede ordenar sem vetor auxiliar.`}:{ok:null,req:true,name:'Sem vetor auxiliar',msg:NA}},
+    gaps:(prog,ex)=>{const n=200,m=measure(prog,ex,Array.from({length:n},(_,i)=>n-i)),lim=Math.round(1.5*n**1.5);
+      return m?{ok:m.writes<=lim,req:true,name:'Os gaps fazem efeito',msg:m.writes<=lim?`Vetor inverso com n = ${n}: ${m.writes} escritas (o Insertion Sort puro faria ${n*(n-1)/2+n-1}).`:`Vetor inverso com n = ${n}: ${m.writes} escritas, quase o mesmo que um Insertion Sort puro (${n*(n-1)/2+n-1}). Confira se as passadas usam os saltos de h.`}:{ok:null,req:true,name:'Os gaps fazem efeito',msg:NA}},
+    med3:(prog,ex)=>{const n=300,m=measure(prog,ex,Array.from({length:n},(_,i)=>i*2)),lim=Math.round(6*n*lg(n));
+      return m?{ok:m.reads<=lim,req:true,name:'Mediana de três',msg:m.reads<=lim?`Vetor já ordenado com n = ${n}: ${m.reads} leituras, Θ(n log n). Com pivô = último seriam ≈ ${n*(n-1)} leituras.`:`Vetor já ordenado com n = ${n}: ${m.reads} leituras, perto do pior caso n²: o pivô continua sendo um extremo. Use a mediana de v[esq], v[meio] e v[dir].`}:{ok:null,req:true,name:'Mediana de três',msg:NA}},
+    cutoff:(prog,ex)=>{const r=seeded(31);let worst=0,ok=true;for(let k=0;k<5;k++){const m=measure(prog,ex,randArr(r,10));if(!m){ok=false;break}worst=Math.max(worst,m.calls[ex.method]||0)}
+      return ok?{ok:worst===1,req:true,name:'Corte para Insertion Sort',msg:worst===1?'Com n = 10, quickSort não chama a si mesmo: o trecho vai direto para o Insertion Sort.':`Com n = 10, quickSort foi chamado ${worst} vezes. Partições com até 10 elementos devem ir direto para o Insertion Sort.`}:{ok:null,req:true,name:'Corte para Insertion Sort',msg:NA}},
+    stack:(prog,ex)=>{const tests=[['todos iguais, n = 300',Array(300).fill(7)],['aleatório, n = 600',randArr(seeded(77),600,0,9999)]];let worst=0,bad=null;
+      for(const [nm,v] of tests){const m=measure(prog,ex,v);if(!m)return {ok:null,req:true,name:'Pilha O(log n)',msg:NA};const d=m.calls[ex.method]?m.maxDepth:0;if(d>worst){worst=d;bad=nm}}
+      const lim=Math.ceil(lg(600))+4;
+      return {ok:worst<=lim,req:true,name:'Pilha O(log n)',msg:worst<=lim?`Profundidade máxima de chamadas: ${worst} (limite ${lim} ≈ log₂ n + 4).`:`Profundidade de ${worst} chamadas aninhadas (${bad}). Faça a recursão só na menor partição e trate a maior com um laço.`}},
+    nlognList:(prog,ex)=>{const n=128,m=measureList(prog,ex,Array.from({length:n},(_,i)=>n-i)),lim=Math.round(3*n*lg(n));
+      return m?{ok:m.dado<=lim,req:true,name:'Θ(n log n)',msg:m.dado<=lim?`Lista inversa com n = ${n}: ${m.dado} leituras de dado (n·log₂ n = ${n*7}).`:`Lista inversa com n = ${n}: ${m.dado} leituras de dado. O Merge Sort faria ≈ ${2*n*7}; o seu parece quadrático.`}:{ok:null,req:true,name:'Θ(n log n)',msg:NA}},
+    relink:()=>null,
+    gapTable:()=>null
+  };
+  const G={};
+  G['arr-sort']=(prog,ex)=>{
+    const {T,R}=sortTests(ex);let usedSort=false;
+    const one=t=>{const arr=new JArr('int',t.v.slice());const c=call(prog,ex,argsFor(ex,arr));if(c.ok&&c.r.sortUsed)usedSort=true;
+      const exp=expSort(ex,t.v);const ok=c.ok&&arr.a.join()===exp.join();
+      return {name:t.name,ok,input:L(t.v),expected:L(exp),got:c.ok?L(arr.a):'',err:c.ok?null:c.err,out:c.ok?c.r.out:''}};
+    const tests=T.map(one);tests.push(summarize(R.map(one),'30 vetores aleatórios'));
+    const checks=[{ok:!usedSort,req:true,name:'Sem Arrays.sort',msg:usedSort?'Arrays.sort não vale: implemente o algoritmo.':'Não usou Arrays.sort.'}];
+    for(const k of ex.checks){const c=CHECK[k](prog,ex);if(c)checks.push(c)}
+    return {tests,checks};
+  };
+  G['list-sort']=(prog,ex)=>{
+    const {T,R}=sortTests(ex);let swapped=false,usedSort=false;
+    const one=t=>{const {L:lista,nodes}=JM.mkList(t.v);const orig=new Map(nodes.map(n=>[n,n.f.dado]));const c=call(prog,ex,[lista]);if(c.ok&&c.r.sortUsed)usedSort=true;
+      const exp=expSort(ex,t.v);let ok=false,got='';
+      if(c.ok){const k=JM.checkList(lista,t.v.length);got=L(k.vals)+(k.pr.length?' · '+k.pr.join('; '):'');ok=!k.pr.length&&k.vals.join()===exp.join();if(nodes.some(n=>orig.get(n)!==n.f.dado))swapped=true}
+      return {name:t.name,ok,input:L(t.v),expected:L(exp)+' com ponteiros corretos',got,err:c.ok?null:c.err,out:c.ok?c.r.out:''}};
+    const tests=T.map(one);tests.push(summarize(R.map(one),'30 listas aleatórias'));
+    const checks=[{ok:!usedSort,req:true,name:'Sem Arrays.sort',msg:usedSort?'Arrays.sort não vale: implemente o algoritmo.':'Não usou Arrays.sort.'}];
+    for(const k of ex.checks){if(k==='relink'){checks.push({ok:!swapped,req:false,name:'Religar nós',msg:swapped?'Você trocou os valores (dado) dos nós. Funciona, mas o exercício pede intercalar religando os nós.':'Os nós foram religados sem mudar o campo dado.'});continue}const c=CHECK[k](prog,ex);if(c)checks.push(c)}
+    return {tests,checks};
+  };
+  G['gaps']=(prog,ex)=>{
+    const T=[];
+    const add=(name,v,gname)=>{const gaps=GAPS[gname](v.length);T.push({name:`${name} · gaps de ${gname[0].toUpperCase()+gname.slice(1)}`,v,gaps})};
+    add('Exemplo do slide',SLIDEX.shell.v,'knuth');add('Exemplo do slide',SLIDEX.shell.v,'shell');add('Vetor vazio',[],'knuth');add('1 elemento',[4],'knuth');
+    add('Inverso',[9,8,7,6,5,4,3,2,1],'shell');add('Repetidos',[3,1,3,2,1,2,3],'ciura');add('Negativos',[-2,5,-9,0,3,-1,8],'knuth');
+    const r=seeded(41);const R=[];for(let k=0;k<30;k++){const v=randArr(r,2+Math.floor(r()*40));R.push({name:'aleatório',v,gaps:GAPS[['shell','knuth','ciura'][k%3]](v.length)})}
+    const one=t=>{const arr=new JArr('int',t.v.slice());const c=call(prog,ex,[arr,new JArr('int',t.gaps.slice())]);const ref=refShell(t.v,t.gaps);
+      const sortedOk=c.ok&&arr.a.join()===ref.v.join();const cntOk=c.ok&&c.r.ret===ref.c;
+      return {name:t.name,ok:sortedOk&&cntOk,input:`v = ${L(t.v)}, gaps = ${L(t.gaps)}`,expected:`${L(ref.v)} e retorno ${ref.c} comparações`,got:c.ok?`${L(arr.a)} e retorno ${c.r.ret}`:'',err:c.ok?null:c.err,out:c.ok?c.r.out:''}};
+    const tests=T.map(one);tests.push(summarize(R.map(one),'30 vetores aleatórios'));
+    const checks=[];
+    if(tests.every(t=>t.ok)){const n=1000,v=randArr(seeded(1000),n,0,99999);const row=[];
+      for(const g of ['shell','knuth','ciura']){const arr=new JArr('int',v.slice());const c=call(prog,ex,[arr,new JArr('int',GAPS[g](n))]);row.push(c.ok?c.r.ret:NaN)}
+      const ins=refShell(v,[1]).c;
+      checks.push({ok:true,req:false,name:'Quadro comparativo (n = 1.000, mesmo vetor)',msg:`Shell: ${row[0].toLocaleString('pt-BR')} · Knuth: ${row[1].toLocaleString('pt-BR')} · Ciura: ${row[2].toLocaleString('pt-BR')} comparações. Insertion Sort puro: ${ins.toLocaleString('pt-BR')}.`,table:row})}
+    else checks.push({ok:null,req:false,name:'Quadro comparativo (n = 1.000)',msg:'Aparece quando todos os testes passarem.'});
+    return {tests,checks};
+  };
+  function grade(ex,src){const p=prep(ex,src);if(p.fatal)return {fatal:p.fatal};const r=G[ex.kind](p.prog,ex);const ce=r.tests.find(t=>t.err&&t.err.kind==='compile');if(ce)return {fatal:ce.err};const out=(r.tests.find(t=>t.out)||{}).out||'';return {...r,out}}
+  function mesa(ex,src){
+    const p=prep(ex,src);if(p.fatal)return {fatal:p.fatal};
+    const X=SLIDEX[ex.tab].v;let args,label,after;
+    if(ex.kind==='arr-sort'){const arr=new JArr('int',X.slice());args=argsFor(ex,arr);label=ex.call==='range'?`v = ${L(X)}, esq = 0, dir = ${X.length-1}`:`v = ${L(X)}`;after=()=>'vetor final: '+L(arr.a)}
+    else if(ex.kind==='gaps'){const arr=new JArr('int',X.slice());const g=GAPS.knuth(X.length);args=[arr,new JArr('int',g)];label=`v = ${L(X)}, gaps = ${L(g)}`;after=r=>`retorno: ${r} comparações · vetor final: ${L(arr.a)}`}
+    else{const {L:l}=JM.mkList(X);args=[l];label=`lista = ${L(X)}`;after=()=>{const c=JM.checkList(l,X.length);return 'lista final: '+L(c.vals)+(c.pr.length?' · '+c.pr.join('; '):'')}}
+    const c=call(p.prog,ex,args,{trace:true,traceMax:500});
+    const trace=c.ok?c.r.trace:(c.st&&c.st.trace)||[];
+    return {label,trace,result:c.ok?after(c.r.ret):'',err:c.ok?null:c.err,out:c.ok?c.r.out:(c.st?c.st.buf:'')};
+  }
+  return {grade,mesa};
+})();
+if(typeof module!=='undefined')module.exports={JM,EXS,Grader,SLIDEX,GAPS};
+
+</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hiJava=l=>esc(l).replace(/\b(static|void|int|if|else|return|while|for|boolean|public|true|false)\b/g,'<b>$1</b>').replace(/(\/\/.*)$/,'<em>$1</em>');
+const store={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+const P6='cesupa6-';
+
+/* ---------- conteúdo de cada aba ---------- */
+const TAB={
+merge:{name:'Merge Sort',file:'MergeSort.java (aula 06)',mov:'Escritas',lane:'a (auxEsq) e b (auxDir)',
+ lines:['static void mergeSort(int[] v, int esq, int dir) {','    if (esq >= dir) return;','    int meio = esq + (dir - esq) / 2;','    mergeSort(v, esq, meio);','    mergeSort(v, meio + 1, dir);','    merge(v, esq, meio, dir);','}','static void merge(int[] v, int esq, int meio, int dir) {','    int[] a = Arrays.copyOfRange(v, esq, meio + 1);','    int[] b = Arrays.copyOfRange(v, meio + 1, dir + 1);','    int i = 0, j = 0, k = esq;','    while (i < a.length && j < b.length)','        v[k++] = (a[i] <= b[j]) ? a[i++] : b[j++];','    while (i < a.length) v[k++] = a[i++];','    while (j < b.length) v[k++] = b[j++];','}'],
+ vars:['esq','meio','dir','a','b','i','j','k'],
+ who:'John von Neumann, 1945',desc:'Divide o vetor ao meio até sobrar um elemento e intercala as metades já ordenadas. É O(n log n) em qualquer entrada e estável.',
+ cx:[['Melhor','Ω(n log n)'],['Médio','Θ(n log n)'],['Pior','O(n log n)'],['Espaço','O(n)'],['Estável','Sim']],bad:[3],
+ tip:'A divisão é sempre ao meio: ⌈log₂ n⌉ níveis, cada um com Θ(n) de merge. Para n = 100 mil, a suíte Java da aula contou 1,54 milhão de comparações (n·log₂ n ≈ 1,66 milhão).',
+ leg:[['var(--cmp)','Comparando'],['var(--key)','Copiado agora'],['var(--low)','Trecho intercalado'],['var(--bar)','Trecho atual'],['var(--out)','Fora do trecho'],['var(--ink)','Ordenado']],
+ marks:'Pausar após cada merge'},
+quick:{name:'Quick Sort',file:'QuickSort.java (aula 06)',mov:'Trocas',
+ lines:['static void quickSort(int[] v, int esq, int dir) {','    if (esq >= dir) return;','    int p = particiona(v, esq, dir);','    quickSort(v, esq, p - 1);','    quickSort(v, p + 1, dir);','}','static int particiona(int[] v, int esq, int dir) {','    int pivo = v[dir], i = esq - 1;','    for (int j = esq; j < dir; j++) {','        if (v[j] <= pivo) {','            i++;','            int t = v[i]; v[i] = v[j]; v[j] = t;','        }','    }','    int t = v[i + 1]; v[i + 1] = v[dir]; v[dir] = t;','    return i + 1;   // posição final do pivô','}'],
+ vars:['esq','dir','pivo','i','j','p'],
+ who:'C. A. R. Hoare, 1960',desc:'Escolhe um pivô e particiona (Lomuto): ≤ pivô à esquerda, > pivô à direita. O pivô fica na posição definitiva e cada lado é ordenado de forma independente.',
+ cx:[['Melhor','Ω(n log n)'],['Médio','Θ(n log n)'],['Pior','O(n²)'],['Espaço','O(log n)'],['Estável','Não']],bad:[2],
+ tip:'Escolha "Já ordenado" com pivô = último: cada partição tira só 1 elemento e as comparações chegam a n(n−1)/2. Troque para mediana de três e compare. No slide, com n = 20 mil: 199.990.000 contra 237.963.',
+ leg:[['var(--cmp)','v[j] comparado'],['var(--key)','Pivô'],['var(--low)','Região ≤ pivô'],['var(--bar)','Partição atual'],['var(--out)','Fora da partição'],['var(--ink)','Posição final']],
+ marks:'Pausar quando cada pivô é posicionado'},
+shell:{name:'Shell Sort',file:'ShellSort.java (aula 06)',mov:'Escritas',lane:'temp',
+ lines:['static void shellSort(int[] v) {','    int n = v.length, h = 1;','    while (h < n / 3) h = 3 * h + 1;   // Knuth','    for (; h >= 1; h /= 3) {','        for (int i = h; i < n; i++) {','            int temp = v[i], j = i;','            while (j >= h && v[j - h] > temp) {','                v[j] = v[j - h];','                j -= h;','            }','            v[j] = temp;','        }','    }','}'],
+ vars:['n','h','i','j','temp','v[j−h]'],
+ who:'Donald Shell, 1959',desc:'Insertion Sort com saltos (gaps) decrescentes: compara elementos a h posições de distância. Com h = 1 roda um Insertion Sort comum sobre um vetor quase ordenado.',
+ cx:[['Melhor','Ω(n log n)'],['Médio','≈ n^1,25'],['Pior','O(n²)'],['Espaço','O(1)'],['Estável','Não']],bad:[2],
+ tip:'Com gaps de Knuth o pior caso cai para O(n^1,5). No exemplo do slide são 3 + 4 = 7 deslocamentos, contra 13 do Insertion Sort puro. Troque a sequência de gaps e compare.',
+ leg:[['var(--cmp)','Comparando'],['var(--key)','temp'],['var(--low)','Subvetor do gap h'],['var(--bar)','Outros elementos'],['var(--ink)','Ordenado']],
+ marks:'Pausar ao fim de cada passada (gap)'},
+heap:{name:'Heap Sort',file:'HeapSort.java (aula 06)',mov:'Trocas',
+ lines:['static void heapSort(int[] v) {','    int n = v.length;','    for (int i = n / 2 - 1; i >= 0; i--)','        heapify(v, n, i);','    for (int i = n - 1; i >= 1; i--) {','        troca(v, 0, i);          // maior vai p/ o fim','        heapify(v, i, 0);','    }','}','static void heapify(int[] v, int n, int raiz) {','    while (true) {               // iterativo','        int maior = raiz;','        int e = 2 * raiz + 1, d = e + 1;','        if (e < n && v[e] > v[maior]) maior = e;','        if (d < n && v[d] > v[maior]) maior = d;','        if (maior == raiz) return;','        troca(v, raiz, maior);','        raiz = maior;','    }','}'],
+ vars:['n','i','raiz','maior','e','d'],
+ who:'J. W. J. Williams, 1964',desc:'Fase 1 monta um max-heap no próprio vetor (todo pai ≥ filhos). Fase 2 troca a raiz, que é o maior, com o último elemento do heap, encolhe o heap e restaura com heapify.',
+ cx:[['Melhor','Ω(n log n)'],['Médio','Θ(n log n)'],['Pior','O(n log n)'],['Espaço','O(1)'],['Estável','Não']],bad:[],
+ tip:'Nó i: pai (i − 1)/2, filho esquerdo 2i + 1, filho direito 2i + 2. Construir o heap custa O(n); as n − 1 extrações, O(n log n). O heapify iterativo do slide usa O(1) de memória.',
+ leg:[['var(--cmp)','Comparando / descendo'],['var(--key)','Raiz do heapify'],['var(--bar)','Dentro do heap'],['var(--ink)','Posição final']],
+ marks:'Pausar após montar o heap e a cada extração'}
+};
+const QUIZ={
+merge:[{q:'No exemplo do slide [38, 27, 43, 3, 9, 82, 10], quantos níveis de merge são necessários?',a:3,exp:'⌈log₂ 7⌉ = 3 níveis: a árvore desce dividindo até 1 elemento e sobe intercalando nível a nível.'},
+ {q:'Quantas comparações o merge faz para intercalar a = [27, 38] com b = [3, 43]?',a:3,exp:'27 × 3 (copia 3), 27 × 43 (copia 27), 38 × 43 (copia 38). a acabou: o 43 é copiado sem comparar.'}],
+quick:[{q:'Na partição de Lomuto do slide, [10, 80, 30, 90, 40, 50, 70] com pivô 70, em que posição o pivô termina?',a:4,exp:'Ficam 4 elementos ≤ 70 (10, 30, 40, 50) à esquerda: o pivô vai para a posição 4.'},
+ {q:'Quantas comparações o Quick Sort com pivô = último faz em um vetor já ordenado de 10 elementos?',a:45,exp:'Cada partição tira só o pivô: 9 + 8 + … + 1 = n(n−1)/2 = 45. É o pior caso.'}],
+shell:[{q:'Para n = 1.000, qual é o primeiro gap da sequência de Knuth usada no código da aula?',a:364,exp:'h = 1, 4, 13, 40, 121, 364. Como 364 ≥ 1000/3 = 333, o laço para e o Shell Sort começa com h = 364.'},
+ {q:'Quantos deslocamentos o Shell Sort faz no exemplo do slide [35, 33, 42, 10, 14, 19, 27, 44]?',a:7,exp:'3 na passada h = 4 e 4 na passada h = 1, contra 13 do Insertion Sort puro.'}],
+heap:[{q:'No heap guardado em vetor, qual é a posição do pai do nó que está na posição 4?',a:1,exp:'pai(i) = (i − 1)/2 = (4 − 1)/2 = 1, com divisão inteira.'},
+ {q:'Quantas trocas da raiz (extrações) o Heap Sort faz para ordenar um vetor de 5 elementos?',a:4,exp:'n − 1 = 4: depois de 4 extrações o último elemento que sobra já está no lugar.'}]
+};
+const SPEEDS=[[3200,'0,25×'],[1600,'0,5×'],[1100,'0,75×'],[800,'1×'],[450,'2×'],[220,'4×'],[100,'8×'],[40,'20×']];
+const list=a=>a.map(e=>e.v).join(', ');
+
+/* ---------- gravação dos passos ---------- */
+function Rec(base){
+  const R={main:base.slice(),aux:base.map(()=>null),steps:[],cmp:0,mov:0,done:new Set(),info:'',vars:{},stack:[],jv:null};
+  R.snap=o=>R.steps.push({main:R.main.map(e=>e?e.id:-1),aux:R.aux.map(e=>e?e.id:-1),line:o.line||0,msg:o.msg,hl:o.hl||{},ptr:o.ptr||[],range:o.range||null,done:[...R.done],cmp:R.cmp,mov:R.mov,mark:!!o.mark,info:R.info,heap:o.heap,
+    vars:JSON.parse(JSON.stringify(R.vars)),stack:R.stack.slice(),jv:R.jv?R.jv.slice():R.main.map(e=>e?e.v:null)});
+  return R;
+}
+function runMerge(base){
+  const R=Rec(base),M=R.main,A=R.aux,n=M.length;R.jv=base.map(e=>e.v);
+  R.snap({msg:`Vetor inicial com ${n} elementos. O Merge Sort divide ao meio até sobrar 1 elemento e depois intercala as metades.`});
+  const ms=(l,r)=>{
+    R.info=`[${l}..${r}]`;R.stack.push(`mergeSort(v, ${l}, ${r})`);R.vars={esq:l,dir:r};
+    R.snap({line:1,msg:`mergeSort(v, ${l}, ${r}): trecho com ${r-l+1} elemento(s).`,range:[l,r],ptr:[{n:'esq',x:l},{n:'dir',x:r}]});
+    if(l>=r){R.snap({line:2,msg:`esq ≥ dir: um único elemento (${M[l].v}) já está ordenado. Caso base, retorna.`,range:[l,r]});R.stack.pop();return}
+    const m=l+Math.floor((r-l)/2);R.vars.meio=m;
+    R.snap({line:3,msg:`meio = ${l} + (${r} − ${l}) / 2 = ${m}. Divide em [${l}..${m}] e [${m+1}..${r}].`,range:[l,r],ptr:[{n:'esq',x:l},{n:'meio',x:m},{n:'dir',x:r}]});
+    ms(l,m);ms(m+1,r);
+    R.vars={esq:l,meio:m,dir:r};merge(l,m,r);R.stack.pop();
+  };
+  const merge=(l,m,r)=>{
+    const rg=[l,r];R.info=`[${l}..${r}]`;
+    R.snap({line:6,msg:`As metades [${l}..${m}] e [${m+1}..${r}] já estão ordenadas. Chama merge para intercalá-las.`,range:rg});
+    R.stack.push(`merge(v, ${l}, ${m}, ${r})`);
+    for(let x=l;x<=m;x++){A[x]=M[x];M[x]=null}
+    R.vars.a={arr:A.slice(l,m+1).map(e=>e.v),at:-1};
+    R.snap({line:9,msg:`a = cópia de v[${l}..${m}] = [${list(A.slice(l,m+1))}].`,range:rg});
+    for(let x=m+1;x<=r;x++){A[x]=M[x];M[x]=null}
+    R.vars.b={arr:A.slice(m+1,r+1).map(e=>e.v),at:-1};
+    R.snap({line:10,msg:`b = cópia de v[${m+1}..${r}] = [${list(A.slice(m+1,r+1))}].`,range:rg});
+    let i=l,j=m+1,k=l;
+    const P=()=>{Object.assign(R.vars,{i:i-l,j:j-m-1,k});R.vars.a.at=i-l;R.vars.b.at=j-m-1;const p=[];if(i<=m)p.push({n:'i',lane:1,x:i});if(j<=r)p.push({n:'j',lane:1,x:j});if(k<=r)p.push({n:'k',x:k,c:2});return p};
+    R.snap({line:11,msg:'i = 0 lê a, j = 0 lê b, k = esq indica onde escrever em v.',range:rg,ptr:P()});
+    while(i<=m&&j<=r){
+      R.cmp++;const a=A[i],b=A[j],le=a.v<=b.v;
+      R.snap({line:12,msg:`Compara a[${i-l}] = ${a.v} com b[${j-m-1}] = ${b.v}.`,hl:{[a.id]:'cmp',[b.id]:'cmp'},range:rg,ptr:P()});
+      const e=le?a:b,kk=k;M[k]=e;R.jv[k]=e.v;A[le?i:j]=null;R.mov++;le?i++:j++;k++;
+      R.snap({line:13,msg:le?`${a.v} ≤ ${b.v}: copia ${a.v} de a para v[${kk}]${a.v===b.v?'. No empate vence a esquerda: é isso que garante a estabilidade':''}.`:`${a.v} > ${b.v}: copia ${b.v} de b para v[${kk}].`,hl:{[e.id]:'key'},range:rg,ptr:P()});
+    }
+    while(i<=m){const e=A[i];M[k]=e;R.jv[k]=e.v;A[i]=null;R.mov++;i++;k++;R.snap({line:14,msg:`b acabou: copia a sobra ${e.v} de a para v[${k-1}].`,hl:{[e.id]:'key'},range:rg,ptr:P()})}
+    while(j<=r){const e=A[j];M[k]=e;R.jv[k]=e.v;A[j]=null;R.mov++;j++;k++;R.snap({line:15,msg:`a acabou: copia a sobra ${e.v} de b para v[${k-1}].`,hl:{[e.id]:'key'},range:rg,ptr:P()})}
+    const hl={};for(let x=l;x<=r;x++)hl[M[x].id]='low';
+    R.snap({line:16,msg:`Trecho [${l}..${r}] intercalado: [${list(M.slice(l,r+1))}].`,hl,range:rg,mark:true});
+    R.stack.pop();
+  };
+  if(n)ms(0,n-1);
+  R.vars={};M.forEach(e=>R.done.add(e.id));R.info='pronto';
+  R.snap({msg:`Vetor ordenado: ${R.cmp} comparações e ${R.mov} escritas. ⌈log₂ ${n}⌉ = ${Math.ceil(Math.log2(Math.max(n,1)))} níveis de merge; n·log₂ n ≈ ${Math.round(n*Math.log2(Math.max(n,1)))}.`});
+  return R;
+}
+function runQuick(base,mode){
+  const R=Rec(base),V=R.main,n=V.length;const sw=(a,b)=>{const t=V[a];V[a]=V[b];V[b]=t};
+  R.snap({msg:`Vetor inicial com ${n} elementos. O Quick Sort escolhe um pivô, particiona e repete nas duas partes.`});
+  const part=(l,r)=>{
+    const rg=[l,r];R.stack.push(`particiona(v, ${l}, ${r})`);R.vars={esq:l,dir:r};
+    if(mode!=='last'){let pi,how;
+      if(mode==='rand'){pi=l+Math.floor(Math.random()*(r-l+1));how='aleatório'}
+      else if(mode==='mid'){pi=(l+r)>>1;how='central'}
+      else{const m=(l+r)>>1,c=[l,m,r].sort((x,y)=>V[x].v-V[y].v);pi=c[1];R.cmp+=3;how=`mediana de v[${l}], v[${m}], v[${r}]`}
+      if(pi!==r){const pv=V[pi];sw(pi,r);R.mov++;R.snap({line:8,msg:`Pivô ${how} = ${pv.v}. Troca com v[${r}] para usar o particionamento de Lomuto.`,hl:{[pv.id]:'key'},range:rg})}}
+    const pv=V[r];let i=l-1;R.info=`pivô = ${pv.v}`;R.vars.pivo=pv.v;
+    const cls=()=>{const h={};for(let x=l;x<=i;x++)h[V[x].id]='low';h[pv.id]='key';return h};
+    const P=j=>{R.vars.i=i;if(j!==undefined&&j<r)R.vars.j=j;else delete R.vars.j;const p=[{n:'i',t:i<l?'i←':'i',x:Math.max(i,l),c:2}];if(j!==undefined&&j<r)p.push({n:'j',x:j});return p};
+    R.snap({line:8,msg:`pivo = v[${r}] = ${pv.v}; i = ${i} (a região ≤ pivô começa vazia).`,hl:cls(),range:rg,ptr:P(l)});
+    for(let j=l;j<r;j++){
+      R.cmp++;const e=V[j],h=cls();h[e.id]='cmp';
+      R.snap({line:10,msg:`j = ${j}: ${e.v} ≤ ${pv.v}?`,hl:h,range:rg,ptr:P(j)});
+      if(e.v<=pv.v){i++;sw(i,j);R.mov++;R.snap({line:12,msg:i===j?`Sim. i = ${i}; ${e.v} já está na região ≤ pivô (troca consigo mesmo).`:`Sim. i = ${i}, troca v[${i}] ↔ v[${j}]: ${e.v} entra na região ≤ pivô.`,hl:cls(),range:rg,ptr:P(j)})}
+      else R.snap({line:9,msg:`Não: ${e.v} > ${pv.v}, fica do lado direito. j avança.`,hl:cls(),range:rg,ptr:P(j)});
+    }
+    sw(i+1,r);R.mov++;R.done.add(pv.id);delete R.vars.j;
+    R.snap({line:15,msg:`Troca v[${i+1}] ↔ v[${r}]: o pivô ${pv.v} vai para a posição ${i+1}, que é definitiva. Retorna i + 1 = ${i+1}.`,hl:cls(),range:rg,ptr:[{n:'p',x:i+1,c:2}],mark:true});
+    R.stack.pop();return i+1;
+  };
+  const qs=(l,r)=>{
+    if(l>r)return;
+    R.info=`[${l}..${r}]`;R.stack.push(`quickSort(v, ${l}, ${r})`);R.vars={esq:l,dir:r};
+    R.snap({line:1,msg:`quickSort(v, ${l}, ${r}): partição com ${r-l+1} elemento(s).`,range:[l,r],ptr:[{n:'esq',x:l},{n:'dir',x:r}]});
+    if(l===r){R.done.add(V[l].id);R.snap({line:2,msg:`esq ≥ dir: um elemento (${V[l].v}) já está na posição final.`,range:[l,r]});R.stack.pop();return}
+    R.snap({line:3,msg:`Chama particiona(v, ${l}, ${r}).`,range:[l,r]});
+    const p=part(l,r);R.vars={esq:l,dir:r,p};
+    R.snap({line:4,msg:`p = ${p}. Recursão à esquerda [${l}..${p-1}] e depois à direita [${p+1}..${r}].`,range:[l,r],ptr:[{n:'p',x:p,c:2}]});
+    qs(l,p-1);qs(p+1,r);R.stack.pop();
+  };
+  qs(0,n-1);R.vars={};V.forEach(e=>R.done.add(e.id));R.info='pronto';
+  R.snap({msg:`Vetor ordenado: ${R.cmp} comparações e ${R.mov} trocas. Referências: n·log₂ n ≈ ${Math.round(n*Math.log2(Math.max(n,1)))} e n(n−1)/2 = ${n*(n-1)/2}.`});
+  return R;
+}
+function runShell(base,gname){
+  const R=Rec(base),M=R.main,A=R.aux,n=M.length;R.jv=base.map(e=>e.v);R.stack=['shellSort(v)'];
+  const seq=GAPS[gname](n);
+  R.info=`h = ${seq[0]}`;R.vars={n,h:seq[0]};
+  const how={knuth:`Gaps de Knuth (h = 3h + 1 enquanto h < n/3 = ${Math.floor(n/3)})`,shell:'Gaps de Shell (n/2, n/4, …)',ciura:'Gaps de Ciura (os menores que n)'}[gname];
+  R.snap({line:3,msg:`${how}: ${seq.join(', ')}. Começa com h = ${seq[0]}.${gname!=='knuth'?' O código mostra Knuth; com outra sequência só as linhas 2 a 4 mudam.':''}`});
+  let last=seq[0];
+  for(const h of seq){
+    last=h;R.info=`h = ${h}`;R.vars={n,h};
+    const sub=r=>{const o={};M.forEach((e,x)=>{if(e&&x%h===r%h)o[e.id]='low'});return o};
+    R.snap({line:4,msg:h===1?'Passada com h = 1: é o Insertion Sort comum, sobre um vetor quase ordenado.':`Passada com h = ${h}: ordena por inserção cada um dos ${h} subvetores de elementos a ${h} posições de distância.`,hl:sub(h)});
+    const mov0=R.mov;let sh=0;
+    for(let i=h;i<n;i++){
+      const t=M[i];A[i]=t;M[i]=null;let j=i;R.vars={n,h,i,j,temp:t.v};
+      R.snap({line:6,msg:`temp = v[${i}] = ${t.v}; j = ${i}. O elemento sai do vetor e espera em temp.`,hl:{...sub(i),[t.id]:'key'},ptr:[{n:'i',x:i,c:2},{n:'j',x:j}]});
+      while(j>=h){
+        R.cmp++;const c=M[j-h],gt=c.v>t.v;R.vars['v[j−h]']=c.v;
+        R.snap({line:7,msg:`Compara v[${j-h}] = ${c.v} com temp = ${t.v}: ${gt?`${c.v} > ${t.v}, desloca`:`${c.v} ≤ ${t.v}, para`}.`,hl:{...sub(i),[t.id]:'key',[c.id]:'cmp'},ptr:[{n:'i',x:i,c:2},{n:'j',x:j},{n:'j−h',x:j-h}]});
+        if(!gt)break;
+        M[j]=c;R.jv[j]=c.v;M[j-h]=null;R.mov++;sh++;j-=h;R.vars.j=j;delete R.vars['v[j−h]'];
+        R.snap({line:8,msg:`v[${j+h}] = v[${j}]: ${c.v} anda ${h} casa(s) para a direita; j = ${j}.`,hl:{...sub(i),[t.id]:'key',[c.id]:'cmp'},ptr:[{n:'i',x:i,c:2},{n:'j',x:j}]});
+      }
+      M[j]=t;R.jv[j]=t.v;A[i]=null;R.mov++;delete R.vars['v[j−h]'];
+      R.snap({line:11,msg:j===i?`v[${j}] = temp: ${t.v} volta para o mesmo lugar.`:`v[${j}] = temp: ${t.v} entra na posição ${j}.`,hl:{...sub(i),[t.id]:'key'},ptr:[{n:'j',x:j}]});
+    }
+    R.snap({line:4,msg:`Fim da passada h = ${h}: ${sh} deslocamento(s). Vetor: [${list(M)}].`,hl:sub(0),mark:true});
+  }
+  M.forEach(e=>R.done.add(e.id));R.info='pronto';R.vars={n,h:Math.floor(last/3)};R.stack=[];
+  R.snap({msg:`Vetor ordenado: ${R.cmp} comparações e ${R.mov} escritas, sem memória extra além de temp.`});
+  return R;
+}
+function runHeap(base){
+  const R=Rec(base),V=R.main,n=V.length;const sw=(a,b)=>{const t=V[a];V[a]=V[b];V[b]=t};
+  R.stack=['heapSort(v)'];R.vars={n};R.info='fase 1';
+  R.snap({line:2,msg:`n = ${n}. Fase 1: transformar o vetor em max-heap, do último nó interno (${Math.floor(n/2)-1}) até a raiz.`,heap:n});
+  const heapify=(sz,root,iv)=>{
+    R.stack.push(`heapify(v, ${sz}, ${root})`);let raiz=root;const rg=[0,sz-1];
+    R.vars={n:sz,i:iv,raiz};
+    R.snap({line:10,msg:`heapify(v, ${sz}, ${root}): a raiz ${V[raiz].v} pode violar o heap.`,hl:{[V[raiz].id]:'key'},ptr:[{n:'raiz',x:raiz,c:2}],heap:sz,range:rg});
+    for(;;){
+      let maior=raiz;const e=2*raiz+1,d=e+1;R.vars={n:sz,i:iv,raiz,maior,e,d};
+      R.snap({line:13,msg:`maior = raiz = ${raiz}; e = ${e}, d = ${d}${e>=sz?': nenhum filho dentro do heap':d>=sz?': só o filho esquerdo existe':''}.`,hl:{[V[raiz].id]:'key'},ptr:[{n:'raiz',x:raiz,c:2}],heap:sz,range:rg});
+      for(const [c,line,nm] of [[e,14,'e'],[d,15,'d']]){
+        if(c<sz){R.cmp++;const gt=V[c].v>V[maior].v;
+          R.snap({line,msg:`v[${nm}] = v[${c}] = ${V[c].v} ${gt?'>':'≤'} v[maior] = ${V[maior].v}${gt?`: maior = ${c}`:''}.`,hl:{[V[raiz].id]:'key',[V[c].id]:'cmp'},ptr:[{n:'raiz',x:raiz,c:2},{n:nm,x:c}],heap:sz,range:rg});
+          if(gt){maior=c;R.vars.maior=c}}
+      }
+      if(maior===raiz){R.snap({line:16,msg:`maior == raiz: ${V[raiz].v} já é ≥ seus filhos. Heap restaurado, retorna.`,ptr:[{n:'raiz',x:raiz,c:2}],heap:sz,range:rg});break}
+      const up=V[maior],dn=V[raiz];sw(raiz,maior);R.mov++;
+      R.snap({line:17,msg:`troca(v, ${raiz}, ${maior}): ${up.v} sobe e ${dn.v} desce.`,hl:{[up.id]:'key',[dn.id]:'cmp'},ptr:[{n:'raiz',x:raiz,c:2},{n:'maior',x:maior}],heap:sz,range:rg});
+      raiz=maior;R.vars.raiz=raiz;
+      R.snap({line:18,msg:`raiz = maior = ${raiz}: continua descendo (sift-down).`,hl:{[dn.id]:'cmp'},ptr:[{n:'raiz',x:raiz,c:2}],heap:sz,range:rg});
+    }
+    R.stack.pop();
+  };
+  for(let i=Math.floor(n/2)-1;i>=0;i--){R.vars={n,i};R.snap({line:4,msg:`i = ${i}: heapify(v, ${n}, ${i}) no nó interno de valor ${V[i].v}.`,ptr:[{n:'i',x:i,c:2}],heap:n});heapify(n,i,i)}
+  R.vars={n,i:-1};
+  if(n)R.snap({line:3,msg:`Max-heap construído: [${list(V)}]. A raiz ${V[0].v} é o maior. Fase 2: extrair.`,hl:{[V[0].id]:'key'},heap:n,mark:true});
+  for(let i=n-1;i>=1;i--){
+    R.info=`heap n = ${i}`;const top=V[0];sw(0,i);R.mov++;R.done.add(top.id);R.vars={n,i};
+    R.snap({line:6,msg:`troca(v, 0, ${i}): o maior (${top.v}) vai para a posição final ${i}. O heap encolhe para ${i} elemento(s).`,hl:{[V[0].id]:'cmp'},ptr:[{n:'i',x:i}],heap:i,range:[0,i-1]});
+    heapify(i,0,i);R.vars={n,i};
+    R.snap({line:7,msg:`Heap restaurado com ${i} elemento(s); a raiz agora é ${V[0].v}.`,hl:{[V[0].id]:'key'},heap:i,range:[0,i-1],mark:true});
+  }
+  V.forEach(e=>R.done.add(e.id));R.info='pronto';R.vars={n,i:0};R.stack=[];
+  R.snap({msg:`Vetor ordenado: ${R.cmp} comparações e ${R.mov} trocas, tudo no próprio vetor.`,heap:0});
+  return R;
+}
+const RUN={merge:runMerge,quick:b=>runQuick(b,$('#piv').value),shell:b=>runShell(b,$('#gap').value),heap:runHeap};
+
+/* ---------- estado do animador ---------- */
+let tab='merge',base=[],steps=[],idx=0,playing=false,timer=null,bars=[],ptrs={},lanes=[];
+const stage=$('#stage'),svg=$('#treeSvg');
+function makeVals(kind,n){
+  if(kind==='slide')return SLIDEX[tab].v.slice();
+  let v=Array.from({length:n},()=>5+Math.floor(Math.random()*95));
+  if(kind==='sorted'||kind==='nearly')v.sort((a,b)=>a-b);
+  if(kind==='rev')v.sort((a,b)=>b-a);
+  if(kind==='nearly')for(let t=0;t<Math.max(1,n/6);t++){const i=Math.floor(Math.random()*(n-1));[v[i],v[i+1]]=[v[i+1],v[i]]}
+  if(kind==='dups'){const p=[20,45,70,95];v=v.map(()=>p[Math.floor(Math.random()*4)])}
+  return v;
+}
+function setVector(vals){
+  pause();base=vals.map((v,i)=>({id:i,v}));
+  $('#n').value=Math.max(4,Math.min(30,vals.length));$('#nOut').textContent=vals.length;
+  buildStage();compute();comparison();
+}
+function compute(){steps=RUN[tab](base).steps;idx=0;$('#tl').max=steps.length-1;render();ui()}
+function buildStage(){
+  stage.innerHTML='';ptrs={};lanes=[];
+  for(let l=0;l<2;l++){const d=document.createElement('div');d.className='lane';d.innerHTML='<b></b>';stage.appendChild(d);lanes.push(d)}
+  bars=base.map(e=>{const d=document.createElement('div');d.className='bar';const s=document.createElement('span');s.textContent=e.v;d.appendChild(s);stage.appendChild(d);return d});
+}
+function geo(){
+  const W=stage.clientWidth,H=stage.clientHeight,n=Math.max(1,base.length),two=!!TAB[tab].lane;
+  const slot=W/n,bw=Math.max(2,Math.min(slot*0.8,slot-2)),pt=40,top=22;
+  const avail=H-top-(two?2*pt+22:pt);
+  const mH=two?avail*0.56:avail,aH=two?avail*0.44:0;
+  return {W,H,slot,bw,two,lane:[{t:top,h:mH},{t:top+mH+pt+22,h:aH}]};
+}
+function render(){
+  const st=steps[idx];if(!st)return;
+  const g=geo(),vals=base.map(e=>e.v),mx=Math.max(1,...vals),lo=Math.min(0,...vals);
+  const hOf=(v,L,pad)=>Math.max(4,(v-lo)/(mx-lo||1)*(L.h-pad));
+  stage.classList.toggle('nolab',g.slot<20);
+  const pos={};st.main.forEach((id,x)=>{if(id>=0)pos[id]={l:0,x}});st.aux.forEach((id,x)=>{if(id>=0)pos[id]={l:1,x}});
+  const done=new Set(st.done);
+  lanes[0].style.top=(g.lane[0].t+g.lane[0].h)+'px';
+  lanes[1].style.display=g.two?'':'none';
+  if(g.two){lanes[1].style.top=(g.lane[1].t+g.lane[1].h)+'px';const b=lanes[1].querySelector('b');b.textContent=TAB[tab].lane;b.style.top=(-g.lane[1].h-24)+'px'}
+  base.forEach(e=>{
+    const p=pos[e.id]||{l:0,x:0},Ln=g.lane[p.l],h=hOf(e.v,Ln,p.l?18:4),el=bars[e.id];
+    el.style.width=g.bw+'px';el.style.height=h+'px';
+    el.style.transform=`translate(${p.x*g.slot+(g.slot-g.bw)/2}px,${Ln.t+Ln.h-h}px)`;
+    let c='';
+    if(st.range&&p.l===0&&(p.x<st.range[0]||p.x>st.range[1]))c='out';
+    if(st.heap!==undefined&&p.x>=st.heap)c='out';
+    if(done.has(e.id))c='done';if(st.hl[e.id])c=st.hl[e.id];
+    el.className='bar '+c;
+  });
+  const seen=new Set(),stack={};
+  st.ptr.forEach(p=>{
+    const lane=p.lane||0,key=lane+':'+p.x,row=stack[key]||0;stack[key]=row+1;
+    let el=ptrs[p.n];if(!el){el=document.createElement('div');el.className='ptr';stage.appendChild(el);ptrs[p.n]=el}
+    el.textContent=p.t||p.n;el.classList.toggle('k2',p.c===2);el.style.opacity=1;
+    const Ln=g.lane[lane],w=el.offsetWidth||12;
+    el.style.transform=`translate(${Math.max(0,Math.min(g.W-w,p.x*g.slot+g.slot/2-w/2))}px,${Ln.t+Ln.h+3+row*17}px)`;seen.add(p.n);
+  });
+  for(const k in ptrs)if(!seen.has(k))ptrs[k].style.opacity=0;
+  $('#msg').textContent=st.msg;$('#chip').textContent=st.info||'';
+  $('#cCmp').textContent=st.cmp;$('#cMov').textContent=st.mov;$('#cStep').textContent=`${idx}/${steps.length-1}`;
+  $('#tl').value=idx;
+  document.querySelectorAll('#code div').forEach((d,i)=>d.classList.toggle('on',i+1===st.line));
+  if(tab==='heap')drawTree(st);
+  renderVars(st,idx>0?steps[idx-1]:null);
+}
+function fmt(x){if(x===undefined||x===null)return '—';if(typeof x==='object')return '['+x.arr.map((y,i)=>i===x.at?`<mark class="at">${esc(y)}</mark>`:esc(y)).join(', ')+']';return esc(x)}
+function renderVars(st,pv){
+  $('#varBody').innerHTML=TAB[tab].vars.map(k=>{
+    const c=st.vars[k],p=pv?pv.vars[k]:undefined,ch=!!pv&&JSON.stringify(c)!==JSON.stringify(p);
+    const same=c&&p&&typeof c==='object'&&JSON.stringify(c.arr)===JSON.stringify(p.arr);
+    return `<tr class="${ch?'chg':''}${c===undefined?' off':''}"><th scope="row">${esc(k)}</th><td>${fmt(c)}</td><td class="prev">${same?'mesmo vetor':fmt(p)}</td></tr>`}).join('');
+  $('#vArr').innerHTML='['+st.jv.map((x,i)=>pv&&pv.jv[i]!==x?`<mark>${esc(x)}</mark>`:esc(x)).join(', ')+']';
+  const s=st.stack.slice().reverse(),max=6;
+  $('#stk').innerHTML=s.length?s.slice(0,max).map(f=>`<li>${esc(f)}</li>`).join('')+(s.length>max?`<li class="more">+ ${s.length-max} chamada(s) abaixo</li>`:''):'<li class="more">vazia</li>';
+}
+function drawTree(st){
+  const W=svg.clientWidth,H=svg.clientHeight,n=base.length;if(!W||!n)return;
+  const D=Math.floor(Math.log2(n)),vals={},cls={};const done=new Set(st.done);
+  st.main.forEach((id,i)=>{vals[i]=base[id].v;cls[i]=st.hl[id]||(done.has(id)?'done':(st.heap!==undefined&&i>=st.heap?'out':''))});
+  const P=i=>{const d=Math.floor(Math.log2(i+1)),p=i-(2**d-1);return[(p+.5)/2**d*W,22+d*(H-44)/Math.max(1,D)]};
+  const r=Math.max(4,Math.min(17,W/2**D/2.3,(H-44)/Math.max(1,D)/2.4));
+  const col={cmp:'var(--cmp)',key:'var(--key)',done:'var(--ink)',out:'var(--out)',low:'var(--low)','':'var(--bar)'};
+  let s='';
+  for(let i=1;i<n;i++){const [x1,y1]=P((i-1)>>1),[x2,y2]=P(i);const inH=st.heap===undefined||i<st.heap;s+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--line)" stroke-width="1.5" ${inH?'':'stroke-dasharray="3 4"'}/>`}
+  for(let i=0;i<n;i++){const [x,y]=P(i),c=cls[i];
+    s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${col[c]||col['']}" ${c==='out'||c==='done'?'opacity=".55"':''}/>`;
+    if(r>=9)s+=`<text x="${x}" y="${y}" fill="${c==='done'?'var(--bg)':'#fff'}">${vals[i]}</text>`;
+    if(r>=14)s+=`<text x="${x}" y="${y+r+9}" fill="var(--muted)" style="font-size:10px;font-weight:400">[${i}]</text>`}
+  svg.innerHTML=s;
+}
+const delay=()=>SPEEDS[$('#spd').value][0];
+function setDur(){document.documentElement.style.setProperty('--dur',Math.min(delay()*0.8,650)+'ms')}
+function go(i){idx=Math.max(0,Math.min(steps.length-1,i));render()}
+function tick(){if(idx>=steps.length-1){pause();return}go(idx+1);if(steps[idx].mark&&$('#marks').checked&&idx<steps.length-1){pause();return}timer=setTimeout(tick,delay())}
+function play(){if(idx>=steps.length-1)go(0);playing=true;ui();timer=setTimeout(tick,Math.min(delay(),300))}
+function pause(){playing=false;clearTimeout(timer);ui()}
+function ui(){$('#playTxt').textContent=playing?'Pausar':(idx>=steps.length-1&&steps.length>1?'Repetir':'Reproduzir');$('#playIco').innerHTML=playing?'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>':'<path d="M7 4v16l13-8z"/>'}
+function comparison(){
+  const n=base.length;
+  const rows=['merge','quick','shell','heap'].map(k=>{const R=RUN[k](base);return {k,c:R.cmp,m:R.mov,s:R.steps.length-1}}),mx=Math.max(...rows.map(r=>r.c),1);
+  $('#cmpTitle').textContent='O mesmo vetor nos quatro algoritmos';
+  $('#cmpSub').textContent=`n = ${n}. Referências: n·log₂ n ≈ ${Math.round(n*Math.log2(Math.max(n,1)))} e n(n−1)/2 = ${n*(n-1)/2}. Quick com pivô ${$('#piv').selectedOptions[0].text.toLowerCase()}; Shell com ${$('#gap').selectedOptions[0].text.split(' ')[0]}.`;
+  $('#cmpHead').innerHTML='<tr><th>Algoritmo</th><th>Comparações</th><th class="n">Escritas / trocas</th><th class="n">Passos da animação</th></tr>';
+  $('#cmpBody').innerHTML=rows.map(r=>`<tr class="${r.k===tab?'cur':''}"><td>${TAB[r.k].name}</td><td><div class="meter"><i style="width:${Math.max(1,r.c/mx*70)}%"></i><span>${r.c}</span></div></td><td class="n">${r.m} ${r.k==='merge'||r.k==='shell'?'escritas':'trocas'}</td><td class="n">${r.s}</td></tr>`).join('');
+}
+
+/* ---------- exercícios ---------- */
+const API=`<details class="api"><summary>Classes disponíveis no corretor (No e ListaDupla)</summary><pre>${esc(`class No {
+    int dado;
+    No anterior;   // também aceito: ant
+    No proximo;    // também aceito: prox
+    No(int dado) { this.dado = dado; }
+}
+class ListaDupla {
+    No inicio;     // primeiro nó (anterior == null)
+    No fim;        // último nó (proximo == null)
+    int tamanho;
+}`)}</pre></details>`;
+function buildExercises(){
+  $('#exArea').innerHTML=Object.keys(TAB).map(t=>{
+    const list=EXS.filter(e=>e.tab===t);
+    return `<div class="exs" data-tab="${t}" hidden>${list.map((ex,k)=>`
+<article class="ex" id="ex-${ex.id}">
+  <div class="exh"><div><span class="exn">Exercício ${k+1}${ex.slide?' · '+ex.slide:''}${ex.bug?' · depuração':''}</span><h3>${esc(ex.title)}</h3></div><span class="st" id="st-${ex.id}">Não corrigido</span></div>
+  <p>${ex.enun}</p>
+  ${ex.kind==='list-sort'?API:''}
+  <div class="exgrid">
+    <div class="edcol">
+      <div class="ed"><div class="edtop">Assinatura: <code>${esc(ex.sig)}</code>${ex.call==='range'?' · chamada como <code>'+esc(ex.method)+'(v, 0, v.length - 1)</code>':''}</div><div class="edbody"><pre class="gut" id="gut-${ex.id}" aria-hidden="true"></pre><textarea id="ta-${ex.id}" wrap="off" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Código do exercício ${esc(ex.title)}"></textarea></div></div>
+      <div class="row"><button class="btn go" data-act="grade" data-ex="${ex.id}">Corrigir</button><button class="btn" data-act="mesa" data-ex="${ex.id}">Teste de mesa</button><button class="btn" data-act="reset" data-ex="${ex.id}">Restaurar modelo</button></div>
+      <details class="sol"><summary>Ver uma solução</summary><pre>${esc(ex.sol)}</pre></details>
+    </div>
+    <div class="rescol" id="res-${ex.id}" aria-live="polite"><p class="empty">Clique em <b>Corrigir</b> para rodar os testes: exemplo do slide, casos de borda (vazio, 1 elemento, repetidos, todos iguais, negativos) e 30 entradas aleatórias${ex.kind==='list-sort'?', conferindo também os ponteiros da lista':''}${ex.checks.length?', além das verificações do algoritmo':''}.</p></div>
+  </div>
+  <div class="mesa" id="mesa-${ex.id}"></div>
+</article>`).join('')}
+<div class="quiz"><h3>Perguntas rápidas</h3>${QUIZ[t].map((q,i)=>`<div class="q"><p>${esc(q.q)}</p><div class="row"><input type="number" id="q-${t}-${i}" aria-label="Resposta"><button class="btn" data-quiz="${t}-${i}">Verificar</button><span class="qfb" id="qf-${t}-${i}" role="status"></span></div></div>`).join('')}</div>
+</div>`}).join('');
+  EXS.forEach(ex=>{const ta=$('#ta-'+ex.id);ta.value=store.get(P6+'ed-'+ex.id)??ex.start;fit(ex);const s=store.get(P6+'st-'+ex.id);if(s)setStatus(ex,s,false)});
+  tabCounts();
+}
+function fit(ex,mark,kind){const ta=$('#ta-'+ex.id);const n=ta.value.split('\n').length;
+  $('#gut-'+ex.id).innerHTML=Array.from({length:n},(_,i)=>`<span class="${i+1===mark?kind||'err':''}">${i+1}</span>`).join('');
+  ta.style.height='auto';ta.style.height=(ta.scrollHeight+4)+'px'}
+function goLine(ex,line,kind){if(!line)return;const ta=$('#ta-'+ex.id);const lines=ta.value.split('\n');let a=0;for(let i=0;i<line-1&&i<lines.length;i++)a+=lines[i].length+1;ta.focus({preventScroll:true});ta.setSelectionRange(a,a+(lines[line-1]||'').length);fit(ex,line,kind)}
+const ST={ok:['Aprovado','ok'],part:['Quase lá','part'],bad:['Com erros','bad']};
+function setStatus(ex,s,save=true){const el=$('#st-'+ex.id);el.textContent=ST[s][0];el.className='st '+ST[s][1];if(save){const prev=store.get(P6+'st-'+ex.id);if(prev!=='ok'||s==='ok')store.set(P6+'st-'+ex.id,s)}tabCounts()}
+function tabCounts(){document.querySelectorAll('#tabs button').forEach(b=>{const t=b.dataset.t,l=EXS.filter(e=>e.tab===t),ok=l.filter(e=>store.get(P6+'st-'+e.id)==='ok').length;b.querySelector('i').textContent=ok?`${ok}/${l.length}`:''})}
+function errHTML(ex,e){return `<p class="errmsg">${e.line?`<button data-line="${e.line}" data-ex="${ex.id}">linha ${e.line}</button>: `:''}${esc(e.msg)}</p>`}
+function showGrade(ex,r){
+  const box=$('#res-'+ex.id);
+  if(r.fatal){box.innerHTML=`<div class="verdict bad">${r.fatal.kind==='compile'?'Erro de compilação':'Erro'}</div>${errHTML(ex,r.fatal)}<p class="note">Corrija e clique em Corrigir de novo. Nenhum teste foi executado.</p>`;fit(ex,r.fatal.line);setStatus(ex,'bad');return}
+  const pass=r.tests.filter(t=>t.ok).length,tot=r.tests.length,reqBad=r.checks.filter(c=>c.req&&c.ok!==true);
+  const s=pass===tot&&!reqBad.length?'ok':(pass===tot||pass>=tot*0.7?'part':'bad');
+  const verdict=s==='ok'?'Aprovado: todos os testes e verificações passaram.':pass===tot?'Todos os testes passaram, mas falta uma verificação do algoritmo.':`${pass} de ${tot} testes passaram.`;
+  const firstErr=r.tests.find(t=>t.err&&t.err.line);
+  const gt=r.checks.find(c=>c.table);
+  box.innerHTML=`<div class="verdict ${s}">${verdict}</div>
+  <ul class="tests">${r.tests.map(t=>`<li class="${t.ok?'ok':'bad'}"><span class="mk">${t.ok?'OK':'Falhou'}</span>${esc(t.name)}${t.count?` <span class="note">(${t.count})</span>`:''}${t.ok?'':`<dl>${t.input?`<dt>Entrada</dt><dd>${esc(t.input)}</dd>`:''}<dt>Esperado</dt><dd>${esc(t.expected)}</dd>${t.err?`<dt>Erro</dt><dd>${t.err.line?`linha ${t.err.line}: `:''}${esc(t.err.msg)}</dd>`:`<dt>Obtido</dt><dd>${esc(t.got)}</dd>`}</dl>`}</li>`).join('')}</ul>
+  ${r.checks.length?`<h4>Verificações do algoritmo</h4><ul class="tests">${r.checks.map(c=>`<li class="${c.ok===true?'ok':c.ok===null?'na':'bad'}"><span class="mk">${c.ok===true?'OK':c.ok===null?'—':(c.req?'Falhou':'Aviso')}</span>${esc(c.name)}${c.table?'':`<dl><dt></dt><dd style="font-family:Geist,sans-serif">${esc(c.msg)}</dd></dl>`}</li>`).join('')}</ul>`:''}
+  ${gt?`<div class="gtab">${['Shell','Knuth','Ciura'].map((nm,i)=>`<div><small>${nm}</small><b>${gt.table[i].toLocaleString('pt-BR')}</b></div>`).join('')}<div><small>Insertion puro</small><b>${esc((gt.msg.match(/Insertion Sort puro: ([\d.]*\d)/)||[])[1]||'')}</b></div></div><p class="note">Comparações do seu código no mesmo vetor aleatório com n = 1.000. No slide (n = 10 mil): Shell 267 mil · Knuth 235 mil · Ciura 191 mil.</p>`:''}
+  ${r.out?`<details><summary>Saída do System.out (primeiro teste)</summary><pre>${esc(r.out.slice(0,3000))}</pre></details>`:''}`;
+  fit(ex,firstErr&&firstErr.err.line);setStatus(ex,s);
+}
+function showMesa(ex,m){
+  const box=$('#mesa-'+ex.id);
+  if(m.fatal){box.innerHTML=`<h4>Teste de mesa</h4>${errHTML(ex,m.fatal)}`;fit(ex,m.fatal.line);return}
+  const cols=[];m.trace.forEach(r=>Object.keys(r.vars).forEach(k=>{if(!cols.includes(k))cols.push(k)}));
+  let prev={};
+  const rows=m.trace.map((r,i)=>{const tds=cols.map(c=>{const v=r.vars[c];const ch=v!==undefined&&prev[c]!==v&&i>0;return `<td class="${ch?'c':''}">${v===undefined?'':esc(v)}</td>`}).join('');prev=r.vars;
+    return `<tr data-line="${r.line}" data-ex="${ex.id}"><td class="n">${i+1}</td><td class="n">${r.line}</td><td>${esc(r.m)}</td>${tds}<td class="nt">${esc(r.note)}</td></tr>`}).join('');
+  box.innerHTML=`<h4>Teste de mesa do seu código</h4>
+  <p>Entrada: <code>${esc(m.label)}</code>${m.result?` · ${esc(m.result)}`:''}. Cada linha é um passo executado, com o método em que ele acontece (as variáveis são as daquela chamada); em laranja, os valores que mudaram. Clique em uma linha para destacá-la no editor.${m.trace.length>=500?' Mostrando os primeiros 500 passos.':''}</p>
+  ${m.err?errHTML(ex,m.err):''}
+  ${m.trace.length?`<div class="mesaT"><table><thead><tr><th class="n">Passo</th><th class="n">Linha</th><th>Método</th>${cols.map(c=>`<th>${esc(c)}</th>`).join('')}<th>Observação</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p>Nenhum passo foi executado.</p>'}
+  ${m.out?`<details><summary>Saída do System.out</summary><pre>${esc(m.out.slice(0,3000))}</pre></details>`:''}`;
+  if(m.err)fit(ex,m.err.line);
+}
+const exById=id=>EXS.find(e=>e.id===id);
+$('#exArea').addEventListener('click',e=>{
+  const b=e.target.closest('button');const tr=e.target.closest('tr[data-line]');
+  if(tr&&!b){goLine(exById(tr.dataset.ex),+tr.dataset.line,'cur');return}
+  if(!b)return;
+  if(b.dataset.line){goLine(exById(b.dataset.ex),+b.dataset.line,'err');return}
+  if(b.dataset.quiz){const [t,i]=b.dataset.quiz.split('-');const q=QUIZ[t][+i];const v=$(`#q-${t}-${i}`).value.trim();const fb=$(`#qf-${t}-${i}`);
+    if(v===''){fb.className='qfb bad';fb.textContent='Digite um número.';return}
+    if(+v===q.a){fb.className='qfb ok';fb.textContent='Correto. '+q.exp}else{fb.className='qfb bad';fb.innerHTML=`Não é ${esc(v)}. Tente de novo ou rode a animação com o exemplo do slide.<button data-show="${t}-${i}">Ver explicação</button>`}return}
+  if(b.dataset.show){const [t,i]=b.dataset.show.split('-');const q=QUIZ[t][+i];const fb=$(`#qf-${t}-${i}`);fb.className='qfb';fb.textContent=`Resposta: ${q.a}. ${q.exp}`;return}
+  const ex=exById(b.dataset.ex);if(!ex)return;const src=$('#ta-'+ex.id).value;
+  if(b.dataset.act==='grade'){b.disabled=true;b.textContent='Corrigindo…';setTimeout(()=>{try{showGrade(ex,Grader.grade(ex,src))}catch(err){showGrade(ex,{fatal:{kind:'runtime',msg:String(err.message||err),line:null}})}b.disabled=false;b.textContent='Corrigir'},20)}
+  if(b.dataset.act==='mesa'){try{showMesa(ex,Grader.mesa(ex,src))}catch(err){showMesa(ex,{fatal:{kind:'runtime',msg:String(err.message||err),line:null}})}}
+  if(b.dataset.act==='reset'){$('#ta-'+ex.id).value=ex.start;store.set(P6+'ed-'+ex.id,ex.start);fit(ex);$('#res-'+ex.id).innerHTML='<p class="empty">Modelo restaurado. Clique em <b>Corrigir</b> para rodar os testes.</p>';$('#mesa-'+ex.id).innerHTML=''}
+});
+$('#exArea').addEventListener('input',e=>{const ta=e.target;if(ta.tagName!=='TEXTAREA')return;const ex=exById(ta.id.slice(3));fit(ex);store.set(P6+'ed-'+ex.id,ta.value)});
+$('#exArea').addEventListener('keydown',e=>{const ta=e.target;if(ta.tagName!=='TEXTAREA')return;
+  if(e.key==='Tab'&&!e.shiftKey){e.preventDefault();if(!document.execCommand('insertText',false,'    '))ta.setRangeText('    ',ta.selectionStart,ta.selectionEnd,'end')}
+  else if(e.key==='Enter'&&!e.ctrlKey){const s=ta.selectionStart;const ls=ta.value.lastIndexOf('\n',s-1)+1;const ind=(/^[ \t]*/.exec(ta.value.slice(ls,s))||[''])[0];const extra=/\{\s*$/.test(ta.value.slice(ls,s))?'    ':'';e.preventDefault();if(!document.execCommand('insertText',false,'\n'+ind+extra))ta.setRangeText('\n'+ind+extra,s,ta.selectionEnd,'end');ta.dispatchEvent(new Event('input',{bubbles:true}))}
+  else if(e.key==='Enter'&&e.ctrlKey){e.preventDefault();ta.closest('.ex').querySelector('[data-act=grade]').click()}
+});
+
+/* ---------- abas ---------- */
+function setTab(t,first){
+  pause();tab=t;store.set(P6+'tab',t);
+  if(location.hash!=='#'+t)history.replaceState(null,'','#'+t);
+  document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  const T=TAB[t];
+  $('#file').textContent=T.file;$('#movLbl').textContent=T.mov;
+  $('#code').innerHTML=T.lines.map((l,i)=>`<div data-n="${i+1}">${hiJava(l)||' '}</div>`).join('');
+  $('#info').innerHTML=`<h2>${T.name}</h2><p>${T.who}. ${T.desc}</p><div class="cx">${T.cx.map((c,i)=>`<div class="${T.bad.includes(i)?'bad':''}"><small>${c[0]}</small><strong>${c[1]}</strong></div>`).join('')}</div><div class="tip">${T.tip}</div>`;
+  $('#legend').innerHTML=T.leg.map(l=>`<span><i style="background:${l[0]}"></i>${l[1]}</span>`).join('');
+  $('#pivWrap').style.display=t==='quick'?'':'none';$('#gapWrap').style.display=t==='shell'?'':'none';
+  $('#optRow').style.display=t==='quick'||t==='shell'?'':'none';
+  $('#tree').style.display=t==='heap'?'block':'none';
+  $('#marks').parentElement.lastChild.textContent=' '+T.marks;
+  document.querySelectorAll('.exs').forEach(d=>d.hidden=d.dataset.tab!==t);
+  $('#exTitle').textContent='Exercícios: '+T.name;
+  if(first||$('#kind').value==='slide'){$('#kind').value='slide';setVector(SLIDEX[t].v.slice());return}
+  setVector(base.map(e=>e.v));
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.t!==tab)setTab(b.dataset.t)});
+$('#gen').addEventListener('click',()=>setVector(makeVals($('#kind').value,+$('#n').value)));
+$('#kind').addEventListener('change',()=>setVector(makeVals($('#kind').value,+$('#n').value)));
+$('#n').addEventListener('input',()=>{$('#nOut').textContent=$('#n').value;if($('#kind').value==='slide')$('#kind').value='rand'});
+$('#n').addEventListener('change',()=>setVector(makeVals($('#kind').value,+$('#n').value)));
+$('#piv').addEventListener('change',()=>{pause();compute();comparison()});
+$('#gap').addEventListener('change',()=>{pause();compute();comparison()});
+function useOwn(){
+  const nums=($('#own').value.match(/-?\d+/g)||[]).map(Number);const err=$('#err');
+  if(nums.length<2){err.textContent='Digite pelo menos 2 números.';return}
+  if(nums.length>30){err.textContent='No máximo 30 números.';return}
+  if(nums.some(x=>x<-99||x>999)){err.textContent='Use valores de −99 a 999.';return}
+  err.textContent='';$('#kind').value='rand';setVector(nums);
+}
+$('#useOwn').addEventListener('click',useOwn);
+$('#own').addEventListener('keydown',e=>{if(e.key==='Enter')useOwn()});
+$('#bPlay').addEventListener('click',()=>playing?pause():play());
+$('#bNext').addEventListener('click',()=>{pause();go(idx+1);ui()});
+$('#bPrev').addEventListener('click',()=>{pause();go(idx-1);ui()});
+$('#bReset').addEventListener('click',()=>{pause();go(0);ui()});
+$('#bEnd').addEventListener('click',()=>{pause();go(steps.length-1);ui()});
+$('#tl').addEventListener('input',()=>{pause();document.documentElement.style.setProperty('--dur','90ms');go(+$('#tl').value);ui()});
+$('#tl').addEventListener('change',setDur);
+$('#spd').addEventListener('input',()=>{$('#spdOut').textContent=SPEEDS[$('#spd').value][1];setDur();store.set(P6+'spd',$('#spd').value)});
+document.addEventListener('keydown',e=>{
+  if(e.target.closest('input[type=text],input[type=number],select,textarea'))return;
+  const rng=e.target.matches('input[type=range]');
+  if(e.key===' '&&!e.target.closest('button,summary')){e.preventDefault();playing?pause():play()}
+  else if(e.key==='ArrowRight'&&!rng){pause();go(idx+1);ui()}
+  else if(e.key==='ArrowLeft'&&!rng){pause();go(idx-1);ui()}
+  else if(e.key==='r'||e.key==='R'){pause();go(0);ui()}
+  else if(e.key==='n'||e.key==='N')$('#gen').click();
+});
+window.addEventListener('hashchange',()=>{const t=location.hash.slice(1);if(TAB[t]&&t!==tab)setTab(t)});
+const ro=new ResizeObserver(()=>{if(steps.length)render()});ro.observe(stage);ro.observe(svg);
+
+const sv=store.get(P6+'spd');if(sv!==null&&SPEEDS[sv])$('#spd').value=sv;
+$('#spdOut').textContent=SPEEDS[$('#spd').value][1];setDur();
+buildExercises();
+const h0=location.hash.slice(1),t0=TAB[h0]?h0:(TAB[store.get(P6+'tab')]?store.get(P6+'tab'):'merge');
+setTab(t0,true);
+}
+
+</script>
+</body>
+</html>
