@@ -5,5 +5,5 @@
  */
 window.PROVA_CONFIG = {
   API_URL:
-    'https://script.google.com/macros/s/AKfycbzt6Ie07JkAv-66cBo_vqwzCvjWAUkPlM3rJwUYfA6NNrGn71wYddh4NZyQ4OpK3rWd/exec',
+    'https://script.google.com/macros/s/AKfycbwLmsGgokX1J6ARj5e3RikRkKHHTpH1TEmYQf8no0SSmLuLHpizWTCf8PURLqo_dqUA/exec',
 };
