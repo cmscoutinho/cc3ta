@@ -181,6 +181,13 @@ function falha(e) {
 }
 
 /* ---------------- Monitoramento ---------------- */
+function projetarCodigo(cod) {
+  const fundo = h('div', { class: 'projetor-codigo', onclick: () => { fundo.remove(); if (document.fullscreenElement) document.exitFullscreen().catch(() => {}); } },
+    h('div', { class: 'pequeno' }, 'Código de acesso da prova'), h('div', { class: 'codigo' }, cod.split('').join(' ')), h('div', { class: 'pequeno' }, 'clique para fechar'));
+  document.body.append(fundo);
+  if (fundo.requestFullscreen) fundo.requestFullscreen().catch(() => {});
+}
+
 async function abaMonitor(el) {
   const kpis = h('div', { class: 'kpis' });
   const faixa = h('div', { class: 'faixa-estado info' });
@@ -189,7 +196,26 @@ async function abaMonitor(el) {
   const excl = h('input', { type: 'checkbox' });
   excl.addEventListener('change', () => carregar());
   const caixaAlertas = h('div');
-  el.append(faixa, caixaAlertas, h('div', { class: 'linha-flex', style: { marginBottom: '10px' } },
+  // código de acesso em destaque: o professor passa aos alunos na hora (quadro/projetor)
+  const caixaCodigo = h('div', { class: 'cartao caixa-codigo-acesso' });
+  const desenharCodigo = () => {
+    caixaCodigo.innerHTML = '';
+    if (cfg.exigirCodigoAcesso === false) {
+      caixaCodigo.append(h('span', {}, '🔑 Código de acesso: '), h('b', {}, 'desativado'), h('span', { class: 'pequeno mudo' }, ' — qualquer aluno inicia a prova regular sem código (aba Configuração).'));
+      return;
+    }
+    const cod = cfg.codigoAcesso || '';
+    caixaCodigo.append(
+      h('span', {}, '🔑 Código de acesso da prova'),
+      h('b', { class: 'codigo-acesso' + (cod ? '' : ' vazio') }, cod || 'nenhum — ninguém inicia a prova regular'),
+      h('span', { class: 'espaco' }),
+      cod ? h('button', { class: 'btn sec peq', onclick: () => projetarCodigo(cod) }, '📽 Mostrar em tela cheia') : null,
+      h('button', { class: 'btn peq', onclick: async () => {
+        if (cod && !(await confirmar({ titulo: 'Gerar um novo código de acesso?', mensagem: 'O código atual (' + cod + ') deixa de valer para iniciar novas provas. Quem já começou continua normalmente.', ok: 'Gerar novo código' }))) return;
+        try { const r = await adm('adminCodigoAcesso', {}); cfg = r.config; desenharCodigo(); toast('Novo código de acesso: ' + r.codigoAcesso, 'ok'); } catch (e) { falha(e); }
+      } }, cod ? '🎲 Trocar código' : '🎲 Gerar código'));
+  };
+  el.append(caixaCodigo, faixa, caixaAlertas, h('div', { class: 'linha-flex', style: { marginBottom: '10px' } },
     h('label', { class: 'check' }, auto, 'Atualizar automaticamente (20 s)'),
     h('label', { class: 'check' }, excl, 'Mostrar tentativas excluídas'), h('span', { class: 'espaco' }),
     h('button', { class: 'btn sec peq', onclick: () => carregar() }, '↻ Atualizar agora')), kpis, tab);
@@ -198,6 +224,7 @@ async function abaMonitor(el) {
     let r;
     try { r = await adm('adminListar', { incluirExcluidas: excl.checked }); } catch (e) { falha(e); return; }
     cfg = r.config;
+    desenharCodigo();
     const ts = r.tentativas;
     const agora = agoraServidor();
     faixa.className = 'faixa-estado ' + ({ aberta: 'aberta', antes: 'antes', encerrada: 'encerrada' }[r.estado] || 'info');
@@ -455,6 +482,13 @@ async function abaConfig(el) {
         h('p', { class: 'pequeno mudo' }, 'O aluno pode fazer sozinho ou adicionar colegas na página inicial; colegas atrasados podem ser adicionados durante a prova (botão “👥 Integrantes”).'),
         h('p', { class: 'pequeno mudo' }, 'Tipos A, B e C: escolhidos na página inicial. Todos têm a mesma estrutura (2 teóricas, 2 interativas e 2 implementações em Java; 5,0 pontos).'),
         h('button', { class: 'btn', onclick: salvar }, '💾 Salvar configuração')),
+      h('div', { class: 'cartao' }, h('h3', {}, '🔑 Código de acesso'),
+        chk('exigirCodigoAcesso', 'Exigir o código de acesso para iniciar a prova regular (recomendado)'),
+        campo('codigoAcesso', 'Código de acesso', 'text', 'informe aos alunos somente na hora da prova; vazio = ninguém inicia até você gerar um'),
+        h('p', { class: 'pequeno mudo' }, 'O aluno digita o código no campo “Código de acesso” da página inicial. Retomar uma prova já iniciada não pede o código (a trava por computador protege a retomada). O código da prova sem prazo também dá acesso; o SAE continua com o código próprio. Depois de 6 códigos errados em 10 minutos, a matrícula e o computador ficam bloqueados por 10 minutos. O código aparece em destaque no Monitoramento, onde também pode ser trocado e projetado.'),
+        h('div', { class: 'linha-flex' },
+          h('button', { class: 'btn sec', type: 'button', onclick: async () => { try { const r = await adm('adminCodigoAcesso', {}); cfg = r.config; campos.codigoAcesso.value = r.codigoAcesso; campos.exigirCodigoAcesso.checked = true; toast('Novo código de acesso: ' + r.codigoAcesso, 'ok'); } catch (e) { falha(e); } } }, '🎲 Gerar código aleatório'),
+          h('button', { class: 'btn', onclick: salvar }, '💾 Salvar configuração'))),
       h('div', { class: 'cartao' }, h('h3', {}, '🔓 Código da prova sem prazo'),
         campo('codigoSemPrazo', 'Código', 'text', 'quem digitar este código no campo “Código” da página inicial faz a prova SEM limite de tempo e mesmo fora do horário (ex.: segunda chamada). Deixe vazio para desativar.'),
         h('p', { class: 'pequeno mudo' }, 'O tipo de prova (A, B ou C) continua sendo escolhido pelo aluno. O monitoramento de ocorrências funciona normalmente. Troque o código depois de usá-lo, se quiser impedir novos acessos.'),

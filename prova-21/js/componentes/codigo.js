@@ -1,5 +1,6 @@
-// codigo.js — editor de código Java no estilo do VS Code, com os atalhos de teclado do VS Code,
-// execução no navegador (interpretador da prova) e teste dos exemplos.
+// codigo.js — editor de código Java no estilo do VS Code, com execução no navegador (interpretador da
+// prova) e teste dos exemplos. Os atalhos foram escolhidos para NÃO coincidir com atalhos do navegador
+// (F1, F3, F5, Ctrl+F/H/G/D/L/S, Ctrl+Shift+K/P/B…) nem com o AltGr do teclado ABNT2 (Ctrl+Alt+letra).
 import { h, esc, confirmar, toast } from '../util.js';
 import { realcarJava, htmlCodigoRealcado } from './sintaxe.js';
 import { executarJava, testarJava, compilarJava } from '../java/java.js';
@@ -11,17 +12,20 @@ const ABRE_DE = { ')': '(', ']': '[', '}': '{' };
 const LINHA_PX = 20, PAD_TOPO = 8, PAD_ESQ = 4;
 const IND = '    ';
 
-/** Nome da tecla no formato do VS Code: "Ctrl+Shift+K", "Alt+Up", "F5"… */
+/** Nome da tecla: "Ctrl+Enter", "Alt+Up", "Shift+Alt+L"… (letras pela posição física, e.code). */
 function nomesTecla(e) {
   const mods = (e.ctrlKey || e.metaKey ? 'Ctrl+' : '') + (e.shiftKey ? 'Shift+' : '') + (e.altKey ? 'Alt+' : '');
   const especiais = { ArrowUp: 'Up', ArrowDown: 'Down', ArrowLeft: 'Left', ArrowRight: 'Right', ' ': 'Space', Esc: 'Escape' };
   let k = especiais[e.key] || e.key || '';
   if (k.length === 1) k = k.toUpperCase();
-  const porCodigo = { Slash: '/', IntlRo: '/', NumpadDivide: '/', BracketLeft: '[', BracketRight: ']', Backslash: '\\', IntlBackslash: '\\', Backquote: '`', Quote: '`', KeyK: 'K', KeyD: 'D', KeyL: 'L', KeyF: 'F', KeyH: 'H', KeyG: 'G', KeyZ: 'Z', KeyY: 'Y', KeyA: 'A', KeyB: 'B', KeyN: 'N', KeyT: 'T', KeyP: 'P', KeyS: 'S' }[e.code];
+  const porCodigo = { Slash: '/', IntlRo: '/', NumpadDivide: '/', BracketLeft: '[', BracketRight: ']', Backslash: '\\', IntlBackslash: '\\', Backquote: '`', Quote: '`', Period: '.' }[e.code] ||
+    (/^Key[A-Z]$/.test(e.code || '') ? e.code.slice(3) : '');
   const out = [mods + k];
   if (porCodigo) out.push(mods + porCodigo);
   // no teclado ABNT2, Ctrl+/ é a tecla ";" ao lado do "ç" (como no VS Code em português)
   if (e.code === 'Semicolon' && (e.ctrlKey || e.metaKey)) out.push(mods + '/');
+  // Shift + "/" vira "?" em e.key: também aceita o nome com "/"
+  if (e.key === '?' && (e.ctrlKey || e.metaKey)) out.push(mods + '/');
   return out;
 }
 
@@ -76,10 +80,10 @@ export class EditorCodigo {
 
     const nomeArq = 'Prova.java';
     this.pontoMod = h('span', { class: 'vsc-mod', title: 'alterações salvas automaticamente' });
-    this.btnExec = h('button', { class: 'vsc-acao run', type: 'button', title: 'Compilar e executar o main (F5)', onclick: () => this.executar('executar') }, '▶', h('span', {}, ' Executar'));
-    this.btnTeste = h('button', { class: 'vsc-acao teste', type: 'button', title: 'Chamar o método com os exemplos do enunciado (Ctrl+Alt+T)', onclick: () => this.executar('testar') }, '✓', h('span', {}, ' Testar exemplos'));
-    this.btnParar = h('button', { class: 'vsc-acao parar', type: 'button', title: 'Interromper a execução (Shift+F5)', style: { display: 'none' }, onclick: () => this.execucao && this.execucao.parar() }, '■', h('span', {}, ' Parar'));
-    const btnAtalhos = h('button', { class: 'vsc-acao', type: 'button', title: 'Comandos e atalhos de teclado (F1 ou Ctrl+Shift+P)', onclick: () => this.abrirPaleta() }, '⌨');
+    this.btnExec = h('button', { class: 'vsc-acao run', type: 'button', title: 'Compilar e executar o main (Ctrl+Enter)', onclick: () => this.executar('executar') }, '▶', h('span', {}, ' Executar'));
+    this.btnTeste = h('button', { class: 'vsc-acao teste', type: 'button', title: 'Chamar o método com os exemplos do enunciado (Ctrl+Shift+Enter)', onclick: () => this.executar('testar') }, '✓', h('span', {}, ' Testar exemplos'));
+    this.btnParar = h('button', { class: 'vsc-acao parar', type: 'button', title: 'Interromper a execução (Alt+P)', style: { display: 'none' }, onclick: () => this.execucao && this.execucao.parar() }, '■', h('span', {}, ' Parar'));
+    const btnAtalhos = h('button', { class: 'vsc-acao', type: 'button', title: 'Todos os atalhos e comandos (Alt+A)', onclick: () => this.abrirPaleta() }, '⌨');
     const btnReset = h('button', { class: 'vsc-acao', type: 'button', title: 'Restaurar o código inicial', onclick: () => this.restaurar() }, '↺');
     this.estado = h('span', { class: 'vsc-status-item py-estado pronto' }, '✓ Java pronto');
     this.posCursor = h('span', { class: 'vsc-status-item' }, 'Ln 1, Col 1');
@@ -105,11 +109,11 @@ export class EditorCodigo {
       this.saida, this.resTestes);
     this.el.append(exemplos, editor,
       h('div', { class: 'pequeno mudo', style: { margin: '6px 2px 10px' } },
-        'Atalhos do VS Code: F5 executa · Ctrl+/ comenta · Alt+↑/↓ move a linha · Shift+Alt+↓ duplica · Ctrl+Shift+K apaga a linha · Ctrl+D seleciona a próxima ocorrência · Ctrl+F localiza · Ctrl+H substitui · Ctrl+G vai para a linha · Shift+Alt+F formata · Ctrl+Z / Ctrl+Y desfaz e refaz. ',
-        h('a', { href: '#', onclick: e => { e.preventDefault(); this.abrirPaleta(); } }, 'Ver todos (F1)')),
+        'Atalhos: Ctrl+Enter executa · Ctrl+Shift+Enter testa os exemplos · Ctrl+/ comenta · Alt+↑/↓ move a linha · Shift+Alt+↓ duplica · Alt+L localiza · Alt+G vai para a linha · Alt+I formata · Ctrl+Z / Ctrl+Y desfaz e refaz. Copiar e colar funcionam com o que estiver dentro da prova. ',
+        h('a', { href: '#', onclick: e => { e.preventDefault(); this.abrirPaleta(); } }, 'Ver todos (Alt+A)')),
       this.painel);
     this.atualizar();
-    this.saida.innerHTML = '<span class="vsc-prompt">PS C:\\prova&gt;</span> Pressione F5 (ou “▶ Executar”) para compilar e rodar o main, ou “✓ Testar exemplos” para conferir o método com os exemplos.';
+    this.saida.innerHTML = '<span class="vsc-prompt">PS C:\\prova&gt;</span> Pressione Ctrl+Enter (ou “▶ Executar”) para compilar e rodar o main, ou “✓ Testar exemplos” para conferir o método com os exemplos.';
     if (this.ultimoTeste) this.resTestes.append(h('p', { class: 'pequeno mudo' }, `Último teste: ${this.ultimoTeste.passou}/${this.ultimoTeste.total} exemplo(s) corretos.`));
   }
 
@@ -320,36 +324,33 @@ export class EditorCodigo {
   criarComandos() {
     const C = (id, nome, teclas, fn, grupo) => ({ id, nome, teclas, fn, grupo });
     return [
-      C('executar', 'Executar o programa (main)', ['F5', 'Ctrl+F5', 'Ctrl+Alt+N'], () => this.executar('executar'), 'Executar'),
-      C('testar', 'Testar exemplos do enunciado', ['Ctrl+Alt+T'], () => this.executar('testar'), 'Executar'),
-      C('compilar', 'Compilar (só verificar erros)', ['Ctrl+Shift+B'], () => this.executar('compilar'), 'Executar'),
-      C('parar', 'Parar a execução', ['Shift+F5'], () => this.execucao && this.execucao.parar(), 'Executar'),
-      C('terminal', 'Mostrar/ocultar o terminal', ['Ctrl+`', "Ctrl+'"], () => this.painel.classList.toggle('oculto'), 'Executar'),
+      C('executar', 'Executar o programa (main)', ['Ctrl+Enter'], () => this.executar('executar'), 'Executar'),
+      C('testar', 'Testar exemplos do enunciado', ['Ctrl+Shift+Enter'], () => this.executar('testar'), 'Executar'),
+      C('compilar', 'Compilar (só verificar erros)', ['Alt+C'], () => this.executar('compilar'), 'Executar'),
+      C('parar', 'Parar a execução', ['Alt+P'], () => this.execucao && this.execucao.parar(), 'Executar'),
+      C('terminal', 'Mostrar/ocultar o terminal', ["Ctrl+'", 'Ctrl+`'], () => this.painel.classList.toggle('oculto'), 'Executar'),
       C('desfazer', 'Desfazer', ['Ctrl+Z'], () => this.desfazer(), 'Editar'),
       C('refazer', 'Refazer', ['Ctrl+Y', 'Ctrl+Shift+Z'], () => this.refazer(), 'Editar'),
       C('comentar', 'Comentar/descomentar linha (//)', ['Ctrl+/'], () => this.comentar(), 'Editar'),
-      C('blocoComentario', 'Comentário de bloco (/* */)', ['Shift+Alt+A'], () => this.comentarBloco(), 'Editar'),
+      C('blocoComentario', 'Comentário de bloco (/* */)', ['Ctrl+Shift+/'], () => this.comentarBloco(), 'Editar'),
       C('moverCima', 'Mover linha para cima', ['Alt+Up'], () => this.moverLinhas(-1), 'Editar'),
       C('moverBaixo', 'Mover linha para baixo', ['Alt+Down'], () => this.moverLinhas(1), 'Editar'),
       C('copiarCima', 'Duplicar linha para cima', ['Shift+Alt+Up'], () => this.duplicarLinhas(-1), 'Editar'),
       C('copiarBaixo', 'Duplicar linha para baixo', ['Shift+Alt+Down'], () => this.duplicarLinhas(1), 'Editar'),
-      C('apagarLinha', 'Apagar linha', ['Ctrl+Shift+K'], () => this.apagarLinhas(), 'Editar'),
-      C('linhaAbaixo', 'Inserir linha abaixo', ['Ctrl+Enter'], () => this.inserirLinha(1), 'Editar'),
-      C('linhaAcima', 'Inserir linha acima', ['Ctrl+Shift+Enter'], () => this.inserirLinha(-1), 'Editar'),
-      C('indentar', 'Aumentar recuo', ['Ctrl+]', 'Tab'], () => this.recuar(1), 'Editar'),
-      C('desindentar', 'Diminuir recuo', ['Ctrl+[', 'Shift+Tab'], () => this.recuar(-1), 'Editar'),
-      C('formatar', 'Formatar documento (recuo automático)', ['Shift+Alt+F'], () => this.formatar(), 'Editar'),
-      C('proxOcorrencia', 'Selecionar a palavra / próxima ocorrência', ['Ctrl+D'], () => this.proximaOcorrencia(), 'Seleção'),
-      C('selLinha', 'Selecionar a linha', ['Ctrl+L'], () => this.selecionarLinha(), 'Seleção'),
+      C('apagarLinha', 'Apagar linha', ['Ctrl+Shift+Backspace'], () => this.apagarLinhas(), 'Editar'),
+      C('linhaAbaixo', 'Inserir linha abaixo', ['Alt+Enter'], () => this.inserirLinha(1), 'Editar'),
+      C('linhaAcima', 'Inserir linha acima', ['Shift+Alt+Enter'], () => this.inserirLinha(-1), 'Editar'),
+      C('indentar', 'Aumentar recuo', ['Tab', 'Ctrl+]'], () => this.recuar(1), 'Editar'),
+      C('desindentar', 'Diminuir recuo', ['Shift+Tab', 'Ctrl+['], () => this.recuar(-1), 'Editar'),
+      C('formatar', 'Formatar documento (recuo automático)', ['Alt+I'], () => this.formatar(), 'Editar'),
+      C('proxOcorrencia', 'Selecionar a palavra / próxima ocorrência', ['Alt+N'], () => this.proximaOcorrencia(), 'Seleção'),
+      C('selLinha', 'Selecionar a linha', ['Alt+M'], () => this.selecionarLinha(), 'Seleção'),
       C('selTudo', 'Selecionar tudo', ['Ctrl+A'], () => { this.ta.select(); this.cursor(); }, 'Seleção'),
       C('par', 'Ir para o par do parêntese/chave', ['Ctrl+Shift+\\'], () => this.irParaPar(), 'Navegar'),
-      C('irLinha', 'Ir para a linha…', ['Ctrl+G'], () => this.abrirBusca('linha'), 'Navegar'),
-      C('localizar', 'Localizar', ['Ctrl+F'], () => this.abrirBusca('localizar'), 'Localizar'),
-      C('substituir', 'Substituir', ['Ctrl+H'], () => this.abrirBusca('substituir'), 'Localizar'),
-      C('proxBusca', 'Próximo resultado', ['F3'], () => this.navegarBusca(1), 'Localizar'),
-      C('antBusca', 'Resultado anterior', ['Shift+F3'], () => this.navegarBusca(-1), 'Localizar'),
-      C('salvar', 'Salvar (a prova já salva sozinha)', ['Ctrl+S'], () => this.status('✓ Salvo automaticamente'), 'Arquivo'),
-      C('paleta', 'Mostrar todos os comandos', ['F1', 'Ctrl+Shift+P'], () => this.abrirPaleta(), 'Ajuda')
+      C('irLinha', 'Ir para a linha…', ['Alt+G'], () => this.abrirBusca('linha'), 'Navegar'),
+      C('localizar', 'Localizar (Enter / Shift+Enter: próximo / anterior)', ['Alt+L'], () => this.abrirBusca('localizar'), 'Localizar'),
+      C('substituir', 'Substituir', ['Shift+Alt+L'], () => this.abrirBusca('substituir'), 'Localizar'),
+      C('paleta', 'Mostrar todos os atalhos e comandos', ['Alt+A'], () => this.abrirPaleta(), 'Ajuda')
     ];
   }
 
@@ -530,7 +531,7 @@ export class EditorCodigo {
     else this.editar(ini, fim, novo, Math.max(ini, a + dPrimeira), Math.max(ini, b + d));
   }
 
-  /** Shift+Alt+F: refaz o recuo de todas as linhas pelas chaves { } (4 espaços por nível). */
+  /** Alt+I: refaz o recuo de todas as linhas pelas chaves { } (4 espaços por nível). */
   formatar() {
     const ta = this.ta, v = ta.value;
     const lnCursor = v.slice(0, ta.selectionStart).split('\n').length - 1;
@@ -608,7 +609,7 @@ export class EditorCodigo {
     this.linhaTroca = h('div', { class: 'vsc-busca-linha troca' }, this.inpTroca,
       b('⇄', 'Substituir (Enter)', () => this.substituir(false)), b('⇉', 'Substituir tudo (Ctrl+Alt+Enter)', () => this.substituir(true)));
     this.linhaBusca = h('div', { class: 'vsc-busca-linha' },
-      h('button', { type: 'button', class: 'vsc-busca-btn expandir', title: 'Alternar substituir (Ctrl+H)', onclick: () => this.abrirBusca(this.busca.classList.contains('com-troca') ? 'localizar' : 'substituir') }, '›'),
+      h('button', { type: 'button', class: 'vsc-busca-btn expandir', title: 'Alternar substituir (Shift+Alt+L)', onclick: () => this.abrirBusca(this.busca.classList.contains('com-troca') ? 'localizar' : 'substituir') }, '›'),
       this.inpBusca, this.btnCaixa, this.contBusca,
       b('↑', 'Resultado anterior (Shift+Enter)', () => this.navegarBusca(-1)), b('↓', 'Próximo resultado (Enter)', () => this.navegarBusca(1)), b('✕', 'Fechar (Esc)', () => this.fecharBusca()));
     this.linhaIr = h('div', { class: 'vsc-busca-linha ir' }, h('span', { class: 'vsc-busca-rot' }, 'Ir para a linha:'), this.inpLinha, b('✕', 'Fechar (Esc)', () => this.fecharBusca()));
@@ -617,10 +618,9 @@ export class EditorCodigo {
     const teclasWidget = e => {
       const nomes = nomesTecla(e);
       if (nomes.includes('Escape')) { e.preventDefault(); this.fecharBusca(); return true; }
-      if (nomes.includes('Ctrl+F')) { e.preventDefault(); this.abrirBusca('localizar'); return true; }
-      if (nomes.includes('Ctrl+H')) { e.preventDefault(); this.abrirBusca('substituir'); return true; }
+      if (nomes.includes('Alt+L')) { e.preventDefault(); this.abrirBusca('localizar'); return true; }
+      if (nomes.includes('Shift+Alt+L')) { e.preventDefault(); this.abrirBusca('substituir'); return true; }
       if (nomes.includes('Alt+C')) { e.preventDefault(); this.btnCaixa.click(); return true; }
-      if (nomes.includes('F3') || nomes.includes('Shift+F3')) { e.preventDefault(); this.navegarBusca(e.shiftKey ? -1 : 1); return true; }
       return false;
     };
     this.inpBusca.addEventListener('keydown', e => { if (teclasWidget(e)) return; if (e.key === 'Enter') { e.preventDefault(); this.navegarBusca(e.shiftKey ? -1 : 1); } });
@@ -733,7 +733,7 @@ export class EditorCodigo {
   }
 
   /* ============================================================
-   *  Paleta de comandos (F1) — também serve como lista de atalhos
+   *  Paleta de comandos (Alt+A) — também serve como lista de atalhos
    * ============================================================ */
   montarPaleta() {
     this.inpPaleta = h('input', { type: 'text', placeholder: '> digite para filtrar os comandos', spellcheck: 'false', autocomplete: 'off' });
@@ -765,7 +765,7 @@ export class EditorCodigo {
     this.itensPaleta.forEach((c, i) => {
       this.listaPaleta.append(h('div', { class: 'vsc-paleta-item' + (i === this.selPaleta ? ' sel' : ''), onmousedown: e => { e.preventDefault(); this.fecharPaleta(); setTimeout(() => c.fn(), 0); } },
         h('span', { class: 'vsc-paleta-grupo' }, c.grupo + ': '), h('span', {}, c.nome), h('span', { class: 'espaco' }),
-        ...c.teclas.filter(t => t !== "Ctrl+'").map(t => h('kbd', {}, t.replace('Up', '↑').replace('Down', '↓')))));
+        ...c.teclas.filter(t => t !== 'Ctrl+`').map(t => h('kbd', {}, t.replace('Up', '↑').replace('Down', '↓')))));
     });
     if (!this.itensPaleta.length) this.listaPaleta.append(h('div', { class: 'vsc-paleta-item vazio' }, 'Nenhum comando encontrado'));
     const sel = this.listaPaleta.children[this.selPaleta];
@@ -817,7 +817,7 @@ export class EditorCodigo {
         const r = await this.execucao.promessa;
         if (r.erroCompilacao) { escrever(r.erroCompilacao + '\n', true); this.marcarErro(r.linhaErro || linhaDoErro(r.erroCompilacao)); }
         else if (r.erroInterno) escrever(r.erroInterno + '\n', true);
-        else if (r.interrompido) escrever('\n' + (r.tempo ? 'Execução interrompida: demorou mais de 15 s (laço infinito?).' : 'Execução interrompida (Parar / Shift+F5).') + '\n', true);
+        else if (r.interrompido) escrever('\n' + (r.tempo ? 'Execução interrompida: demorou mais de 15 s (laço infinito?).' : 'Execução interrompida (Parar / Alt+P).') + '\n', true);
         else if (r.excecao || r.tempoEsgotado) { if (r.linhaErro) this.marcarErro(r.linhaErro); }
         else if (!temSaida) this.saida.append(h('span', { class: 'mudo' }, '(o programa terminou sem imprimir nada — use System.out.println no main)\n'));
         else this.saida.append(h('span', { class: 'mudo' }, '\n(concluído' + (r.ms !== undefined ? ' em ' + r.ms + ' ms' : '') + ')\n'));
@@ -853,3 +853,8 @@ export function htmlCodigo(cfg, v) {
 }
 
 export { esc };
+
+/** Lista de atalhos do editor (para a janela de atalhos da prova, fora do editor). */
+export function listaAtalhos() {
+  return EditorCodigo.prototype.criarComandos.call({}).map(c => ({ grupo: c.grupo, nome: c.nome, teclas: c.teclas.filter(t => t !== 'Ctrl+`') }));
+}

@@ -6,6 +6,7 @@ import { montarQuestao, progressoQuestao, gerarArquivoProva, nomesDupla, htmlCab
 import { criarMonitor, entrarTelaCheia, sairTelaCheia } from './monitor.js';
 import { montarPainelMaterial } from './componentes/visualizador.js';
 import { htmlCodigoRealcado } from './componentes/sintaxe.js';
+import { listaAtalhos } from './componentes/codigo.js';
 import { desbloquearAudio, iniciarAlarme, pararAlarme } from './alarme.js';
 import { obterIdentidade } from './identidade.js';
 
@@ -74,8 +75,9 @@ async function paginaInicial(msgErro) {
       : membros.length + ' integrantes. Quem chegar atrasado pode ser adicionado depois, dentro da prova.';
   }
   addMembro(false);
-  const codigo = h('input', { type: 'text', autocomplete: 'off', maxlength: '30', placeholder: 'opcional', style: { textTransform: 'uppercase' } });
-  const avisoCodigo = h('div', { class: 'pequeno aviso-codigo oculto' }, '🔓 O código é conferido ao iniciar. Com o código do SAE, abre-se a prova adaptada (individual, com tempo livre). Com o código de segunda chamada, a prova é liberada sem limite de tempo (escolha o tipo normalmente).');
+  const exigeCodigo = cfg.exigeCodigoAcesso !== false;
+  const codigo = h('input', { type: 'text', autocomplete: 'off', spellcheck: 'false', maxlength: '30', placeholder: exigeCodigo ? 'código informado pelo professor' : 'opcional', style: { textTransform: 'uppercase', letterSpacing: '.08em' } });
+  const avisoCodigo = h('div', { class: 'pequeno aviso-codigo oculto' }, (exigeCodigo ? '🔑 O código é conferido ao iniciar. ' : '🔓 O código é conferido ao iniciar. ') + 'Com o código do SAE, abre-se a prova adaptada (individual, com tempo livre). Com o código de segunda chamada, a prova é liberada sem limite de tempo (escolha o tipo normalmente).');
   let tipoEscolhido = '';
   const tipos = h('div', { class: 'tipos' });
   const rotuloTipos = h('span', { class: 'dica' }, '— indicado pelo professor');
@@ -120,7 +122,9 @@ async function paginaInicial(msgErro) {
           listaMembros,
           maxInt > 1 ? h('div', { style: { marginBottom: '6px' } }, btnAddMembro) : null,
           maxInt > 1 ? dicaGrupo : null,
-          h('label', { class: 'campo' }, 'Código ', h('span', { class: 'dica' }, '— somente se o professor ou o SAE tiver informado um'), codigo, avisoCodigo),
+          exigeCodigo
+            ? h('label', { class: 'campo' }, 'Código de acesso ', h('span', { class: 'dica' }, '— informado pelo professor na hora da prova (alunos do SAE: código da prova adaptada)'), codigo, avisoCodigo)
+            : h('label', { class: 'campo' }, 'Código ', h('span', { class: 'dica' }, '— somente se o professor ou o SAE tiver informado um'), codigo, avisoCodigo),
           blocoTipo,
           h('label', { class: 'check', style: { marginBottom: '14px' } }, chkConc, h('span', {}, 'Li/lemos as instruções e estou/estamos ciente(s) das regras da prova.')),
           erro, btnIniciar)))),
@@ -137,7 +141,8 @@ async function paginaInicial(msgErro) {
     else faixa.textContent = '⛔ O prazo da prova terminou. Somente provas com extensão autorizada podem retomar a prova.';
     const comCodigo = !!codigo.value.trim();
     btnIniciar.disabled = !comCodigo && (est === 'antes' || est === 'nao_configurada');
-    btnIniciar.textContent = comCodigo ? '▶ Iniciar prova (código sem prazo)' : est === 'encerrada' ? '↻ Retomar (somente com extensão autorizada)' : '▶ Iniciar prova em tela cheia';
+    btnIniciar.textContent = exigeCodigo ? (est === 'encerrada' && !comCodigo ? '↻ Retomar (somente com extensão autorizada)' : '▶ Iniciar prova')
+      : comCodigo ? '▶ Iniciar prova (código sem prazo)' : est === 'encerrada' ? '↻ Retomar (somente com extensão autorizada)' : '▶ Iniciar prova em tela cheia';
   }
   clearInterval(relogioLanding);
   atualizarFaixa();
@@ -225,9 +230,12 @@ function abrirProva(s) {
     },
     aoFinalizarAusencia: (tipo, dur) => { P.ausentes.delete(tipo); if (!P.ausentes.size) pararAlarme(); registrarEvento(tipo, dur); },
     aoMudarTelaCheia: em => mostrarBloqueioTelaCheia(!em),
-    apenasBloqueio: P.sae // SAE: só bloqueia copiar/colar, sem registrar ocorrências
+    aoColarExterno: n => registrarEvento('colar_externo', 0, true, n ? n + ' caractere(s)' : ''),
+    chaveClip: 'prova_ed2_clip_' + P.sessao.tentativaId,
+    apenasBloqueio: P.sae // SAE: só bloqueia colar de fora, sem registrar nada
   });
   P.monitor.iniciar();
+  document.addEventListener('keydown', teclaGlobal);
   if (!P.sae && document.fullscreenEnabled === false) registrarEvento('tela_cheia_indisponivel', 0, true);
   if (P.sae) mostrarInstrucoes();
 
@@ -256,7 +264,7 @@ function montarLayout() {
       P.el.grupo = h('div', { class: 'dupla' }),
       h('div', { class: 'espaco' }),
       P.el.salvo, P.sae ? null : P.el.ocorr, P.el.relogio,
-      P.sae ? null : h('button', { class: 'btn sec peq', onclick: modalIntegrantes }, '👥 Integrantes'),
+      P.sae || ((s.config && s.config.maxIntegrantes) || 1) <= 1 ? null : h('button', { class: 'btn sec peq', onclick: modalIntegrantes }, '👥 Integrantes'),
       h('button', { class: 'btn sec peq', onclick: alternarConsulta }, '📚 Consulta'),
       h('button', { class: 'btn sec peq', onclick: mostrarInstrucoes }, '📋 Instruções'),
       h('button', { class: 'btn sucesso peq', onclick: () => entregar(false) }, '✔ Entregar prova')),
@@ -336,7 +344,7 @@ function painelConsulta() {
       h('div', { html: htmlCodigoRealcado(c.codigo, c.linguagem) }))));
   const paineis = {
     pseudo: bloco(amb.consulta, 'Pseudocódigo dos algoritmos da aula (o mesmo para todos os tipos de prova), escrito só com palavras e notação matemática. Ele não resolve as questões: adapte as ideias ao que o enunciado pede.'),
-    java: bloco(amb.consultaJava, 'Comandos gerais de Java que podem ser úteis (não são as respostas das questões). Copiar e colar estão bloqueados: digite o que precisar.'),
+    java: bloco(amb.consultaJava, 'Comandos gerais de Java que podem ser úteis (não são as respostas das questões). Você pode copiar daqui e colar no editor.'),
     slides: h('div', { class: 'consulta-slides oculto' })
   };
   const abas = h('div', { class: 'consulta-abas' });
@@ -360,6 +368,21 @@ function alternarConsulta() {
   const aberto = P.el.consulta.classList.toggle('oculto');
   P.el.corpo.classList.toggle('com-consulta', !aberto);
   if (!aberto && !P.abaConsulta) { P.abaConsulta = true; P.el.consulta.mostrarAba('pseudo'); }
+}
+
+/** Alt+A (fora do editor): janela com todos os atalhos da plataforma. Nenhum é atalho do navegador. */
+function mostrarAtalhos() {
+  if (document.querySelector('.modal-fundo')) return;
+  const linhas = listaAtalhos().map(c => '<tr><td>' + esc(c.grupo) + '</td><td>' + esc(c.nome) + '</td><td>' +
+    c.teclas.map(t => '<kbd>' + esc(t.replace('Up', '↑').replace('Down', '↓')) + '</kbd>').join(' ') + '</td></tr>').join('');
+  confirmar({ titulo: '⌨ Atalhos da plataforma', ok: 'Fechar', cancelar: null, html:
+    '<p class="pequeno mudo">Valem dentro do editor de código. Nenhum deles coincide com atalhos do navegador. <kbd>Alt+A</kbd> abre esta lista em qualquer ponto da prova.</p>' +
+    '<table class="dados tab-atalhos"><tr><th>Grupo</th><th>Comando</th><th>Teclas</th></tr>' + linhas + '</table>' +
+    '<p class="pequeno mudo">Copiar (<kbd>Ctrl+C</kbd>), recortar (<kbd>Ctrl+X</kbd>) e colar (<kbd>Ctrl+V</kbd>) funcionam com o que estiver dentro da prova; conteúdo de fora é bloqueado.</p>' });
+}
+function teclaGlobal(e) {
+  if (e.defaultPrevented || P.encerrada) return;
+  if (e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey && e.code === 'KeyA') { e.preventDefault(); mostrarAtalhos(); }
 }
 
 function mostrarInstrucoes() {
@@ -494,7 +517,7 @@ function tratarErroFatal(e) {
   if (e.codigo === 'SESSAO_SUBSTITUIDA') {
     P.encerrada = true;
     encerrarTimers();
-    P.monitor && P.monitor.parar();
+    P.monitor && P.monitor.parar(); document.removeEventListener('keydown', teclaGlobal);
     localStorage.removeItem(CHAVE_SESSAO);
     app.append(h('div', { class: 'sobreposicao' }, h('div', {}, h('h2', {}, 'Sessão encerrada'), h('p', {}, e.message),
       h('button', { class: 'btn', onclick: () => { sairTelaCheia(); location.reload(); } }, 'Voltar à página inicial'))));
@@ -508,10 +531,10 @@ function tratarErroFatal(e) {
 
 const SUSPEITOS = ['saiu_tela_cheia', 'aba_oculta', 'perdeu_foco'];
 
-function registrarEvento(tipo, duracaoMs, semContar) {
+function registrarEvento(tipo, duracaoMs, semContar, detalhe) {
   if (P.encerrada) return;
   if (SUSPEITOS.includes(tipo) && !semContar) { P.nEventos++; atualizarOcorrencias(); }
-  P.filaEventos.push(Object.assign(cred(), { tipo, duracaoMs, detalhe: duracaoMs ? 'duração ' + fmtDuracao(duracaoMs) : '' }));
+  P.filaEventos.push(Object.assign(cred(), { tipo, duracaoMs, detalhe: detalhe || (duracaoMs ? 'duração ' + fmtDuracao(duracaoMs) : '') }));
   enviarFilaEventos();
   if (tipo === 'aba_oculta' || tipo === 'perdeu_foco') toast('Ocorrência registrada: ' + (tipo === 'aba_oculta' ? 'troca de aba/minimização' : 'janela fora de foco') + ' (' + fmtDuracao(duracaoMs) + ').', 'erro', 5000);
 }
@@ -586,7 +609,7 @@ async function entregar(auto) {
   P.encerrada = true;
   encerrarTimers();
   const abertas = P.monitor ? P.monitor.pendentes() : [];
-  P.monitor && P.monitor.parar();
+  P.monitor && P.monitor.parar(); document.removeEventListener('keydown', teclaGlobal);
   for (const a of abertas) P.filaEventos.push(Object.assign(cred(), { tipo: a.tipo, duracaoMs: a.duracaoMs, detalhe: 'em andamento no momento da entrega' }));
   // eventos ainda não enviados vão junto com a entrega (garante o registro antes do encerramento)
   const eventosEntrega = (P.enviandoEventos ? P.filaEventos.slice(1) : P.filaEventos).map(ev => ({ tipo: ev.tipo, duracaoMs: ev.duracaoMs, detalhe: ev.detalhe }));
