@@ -4,5 +4,6 @@
  * No teste local (node local/servidor.js) API_URL vira '/api' automaticamente.
  */
 window.PROVA_CONFIG = {
-  API_URL: 'https://script.google.com/macros/s/COLE_AQUI_O_ID_DA_IMPLANTACAO/exec'
+  API_URL:
+    'https://script.google.com/macros/s/AKfycbysgBKNsQzzW-asc0X0lHjLizeu2Phaw87umfXJS-MJkpa_JF_0ckZMQl9ydJSw92s/exec',
 };
